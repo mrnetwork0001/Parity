@@ -1,0 +1,164 @@
+/*
+ * Landing motion, second layer: scroll reveals, pointer light, hover states.
+ * Everything is keyed on .lp.m-on, which the Motion component only sets when reduced motion is not
+ * requested; without it the page is complete and still.
+ */
+
+@property --spot { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --tick { syntax: '<length>'; inherits: false; initial-value: 9px; }
+@property --bar { syntax: '<length-percentage>'; inherits: false; initial-value: 0%; }
+
+/* ---- Scroll reveal: blocks rise out of a faint blur, staggered within their row ---- */
+.lp.m-on .rv:not(.is-seen) { opacity: 0; transform: translateY(18px); filter: blur(3px); }
+.lp.m-on .rv.is-seen {
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 800ms var(--ease-out),
+    filter 700ms var(--ease-out),
+    --spot 450ms var(--ease-out);
+  transition-delay: calc(var(--rv-i, 0) * 75ms);
+}
+
+/* Section labels type themselves in when the head is seen */
+.lp.m-on .sec__head:not(.is-seen) .eyebrow { clip-path: inset(0 100% 0 0); }
+.lp.m-on .sec__head.is-seen .eyebrow { animation: lp-type 700ms steps(24, end) both; }
+
+/* ---- Progress hairline under the nav ---- */
+.lp.m-on .nav::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(var(--scroll, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+/* Nav links: the underline draws from the left */
+.lp .nav__links a {
+  background: linear-gradient(var(--accent), var(--accent)) left bottom / 0% 1px no-repeat;
+  transition: color var(--duration-fast) var(--ease-out), background-size 350ms var(--ease-out);
+}
+.lp .nav__links a:hover,
+.lp .nav__links a[aria-current='true'] { background-size: 100% 1px; }
+
+/* ---- Hero: the drafting grid lights up around the pointer, like a lens over the paper ---- */
+.lp.m-on .hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(to right, rgba(242, 106, 46, 0.35) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 106, 46, 0.35) 1px, transparent 1px);
+  background-size: var(--grid-unit) var(--grid-unit);
+  background-position: var(--page-inset-lg) 0;
+  -webkit-mask-image: radial-gradient(220px circle at var(--hx, -999px) var(--hy, -999px), #000, transparent 70%);
+  mask-image: radial-gradient(220px circle at var(--hx, -999px) var(--hy, -999px), #000, transparent 70%);
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+  pointer-events: none;
+}
+.lp.m-on .hero.is-aimed::after { opacity: 1; }
+
+/* Hero trace floats a little while nobody is holding it */
+@keyframes lp-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+.lp.m-on .hero__fig .trace { animation: lp-float 7s var(--ease-in-out) 2s infinite; }
+.lp.m-on .hero__fig.is-held .trace { animation-play-state: paused; }
+
+/* ---- Pointer light on cells and plates ---- */
+.lp.m-on .cell,
+.lp.m-on .int__cell,
+.lp.m-on .int__track,
+.lp.m-on .plate {
+  background-image: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(242, 106, 46, calc(0.075 * var(--spot))),
+    transparent 65%
+  );
+  transition: --spot 450ms var(--ease-out);
+}
+.lp.m-on .is-lit { --spot: 1; }
+
+/* Cells: an accent rule draws across the top, the index lights, the title leans in */
+.lp .cell { position: relative; }
+.lp .cell > .cell__n { position: relative; }
+.lp.m-on .cell {
+  background-repeat: no-repeat;
+}
+.lp.m-on .cell > .cell__n::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--cell-pad) * -1);
+  top: calc(var(--cell-pad) * -1);
+  width: var(--bar);
+  height: 2px;
+  background: var(--accent);
+  transition: --bar 500ms var(--ease-out);
+}
+.lp.m-on .cell:hover > .cell__n::after { --bar: calc(100% + var(--cell-pad) * 2); }
+.lp .cell__n,
+.lp .cell__title { transition: color var(--duration-base) var(--ease-out), transform 450ms var(--ease-out); }
+.lp .cell:hover .cell__n { color: var(--accent); }
+.lp .cell:hover .cell__title { transform: translateX(4px); }
+
+/* Plates: the corner ticks reach out on hover */
+.lp .plate::before { transition: --tick 450ms var(--ease-out); }
+.lp .plate:hover::before { --tick: 22px; }
+
+/* Rows in ladders, lists and checks: a bracket slides in from the left */
+.lp .ladder li,
+.lp .facts li,
+.lp .checks li,
+.lp .endpoints li,
+.lp .kv > div {
+  position: relative;
+  transition: background-color var(--duration-base) var(--ease-out), padding-left 350ms var(--ease-out);
+}
+.lp .ladder li::after,
+.lp .checks li::after,
+.lp .endpoints li::after,
+.lp .facts li::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55rem;
+  bottom: 0.55rem;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transition: transform 350ms var(--ease-out);
+}
+.lp .ladder li:hover,
+.lp .checks li:hover { background-color: var(--surface-raised-2); }
+.lp .ladder li:hover::after,
+.lp .checks li:hover::after,
+.lp .endpoints li:hover::after,
+.lp .facts li:hover::after { transform: scaleY(1); }
+.lp .facts li:hover,
+.lp .endpoints li:hover { padding-left: 0.875rem; }
+.lp .kv > div:hover dd { color: var(--accent); }
+
+/* Integrations: the name brightens, the logo lifts */
+.lp .int__cell img,
+.lp .int__cell svg { transition: transform 450ms var(--ease-out), filter 450ms var(--ease-out); }
+.lp .int__cell:hover img,
+.lp .int__cell:hover svg { transform: translateY(-3px) scale(1.04); }
+
+/* Code plate: tabs get the same drawn underline as the nav */
+.lp .code__tab { background: linear-gradient(var(--accent), var(--accent)) left bottom / 0% 2px no-repeat; transition: background-size 350ms var(--ease-out), color var(--duration-fast); }
+.lp .code__tab:hover,
+.lp .code__tab[aria-selected='true'] { background-size: 100% 2px; }
+
+/* Primary buttons lean toward the pointer */
+.lp.m-on .btn--primary { translate: var(--lean, 0 0); transition: translate 250ms var(--ease-out), background-color var(--duration-fast); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp .cell__title,
+  .lp .plate::before,
+  .lp .ladder li,
+  .lp .facts li,
+  .lp .nav__links a { transition: none; }
+}
