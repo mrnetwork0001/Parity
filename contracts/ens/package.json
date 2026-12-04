@@ -1,0 +1,29 @@
+{
+  "name": "@parity/ens",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "ens:inspect": "tsx --env-file-if-exists=../../.env src/inspectMandate.ts",
+    "ens:setup": "tsx --env-file-if-exists=../../.env src/setupSubname.ts",
+    "ens:publish": "tsx --env-file-if-exists=../../.env src/publishProfile.ts",
+    "ens:set-mandate": "tsx --env-file-if-exists=../../.env src/setMandate.ts",
+    "ens:delegate": "tsx --env-file-if-exists=../../.env src/delegateEac.ts",
+    "ens:fleet": "tsx --env-file-if-exists=../../.env src/spawnFleet.ts",
+    "ens:register-erc8004": "tsx --env-file-if-exists=../../.env src/registerErc8004.ts",
+    "ens:agent-json": "tsx --env-file-if-exists=../../.env src/agentJson.ts",
+    "inspect": "tsx --env-file-if-exists=../../.env src/inspectMandate.ts",
+    "set-mandate": "tsx --env-file-if-exists=../../.env src/setMandate.ts",
+    "register-erc8004": "tsx --env-file-if-exists=../../.env src/registerErc8004.ts"
+  },
+  "dependencies": {
+    "@parity/quant-kernel": "workspace:*",
+    "viem": "^2.58.10",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
+}
