@@ -1,0 +1,66 @@
+/*
+ * Console motion. Each view remounts when you switch to it, so these entrance animations replay on
+ * every switch. Reduced motion is handled by console.css, which turns every animation and transition
+ * under .console off.
+ */
+
+@property --bar { syntax: '<length-percentage>'; inherits: false; initial-value: 0%; }
+
+@keyframes console-rise { from { opacity: 0; transform: translateY(12px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes console-draw { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes console-bracket { from { transform: scaleY(0); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* A view's blocks rise in, one after another */
+.console .view > * { animation: console-rise 560ms var(--ease-out) both; }
+.console .view > *:nth-child(2) { animation-delay: 70ms; }
+.console .view > *:nth-child(3) { animation-delay: 140ms; }
+.console .view > *:nth-child(4) { animation-delay: 210ms; }
+.console .view > *:nth-child(5) { animation-delay: 280ms; }
+.console .view > *:nth-child(n + 6) { animation-delay: 340ms; }
+
+/* Cells inside a grid follow, staggered */
+.console .cells > .cell { animation: console-rise 520ms var(--ease-out) both; }
+.console .cells > .cell:nth-child(2) { animation-delay: 60ms; }
+.console .cells > .cell:nth-child(3) { animation-delay: 120ms; }
+.console .cells > .cell:nth-child(4) { animation-delay: 180ms; }
+.console .cells > .cell:nth-child(n + 5) { animation-delay: 240ms; }
+
+/* Cells: an accent rule draws across the top on hover, and the surface lifts */
+.console .cell { position: relative; transition: background-color var(--duration-base) var(--ease-out); }
+.console .cell::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 2px;
+  width: var(--bar);
+  background: var(--accent);
+  transition: --bar 450ms var(--ease-out);
+  pointer-events: none;
+}
+.console .cell:hover { background: var(--surface-raised); }
+.console .cell:hover::before { --bar: 100%; }
+
+/* Table rows: a bracket slides in from the left */
+.console tbody tr { position: relative; transition: background-color var(--duration-fast) var(--ease-out); }
+.console tbody tr:hover { background: var(--surface-raised); }
+.console tbody tr:hover > :first-child { box-shadow: inset 2px 0 0 var(--accent); }
+
+/* Sidebar: the icon nudges on hover, the active bracket draws itself in */
+.console .nav__icon { transition: color var(--duration-fast), transform 300ms var(--ease-out); }
+.console .nav__item:hover .nav__icon { transform: translateX(2px); }
+.console .nav__item[aria-current="page"]::before { transform-origin: center; animation: console-bracket 320ms var(--ease-out) both; }
+
+/* The one action card on the phone draws its tone rule */
+.console .act { position: relative; }
+.console .act::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2px;
+  height: 2px;
+  background: var(--tone, var(--accent));
+  transform-origin: left;
+  animation: console-draw 700ms var(--ease-out) 200ms both;
+}
