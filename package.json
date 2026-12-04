@@ -1,0 +1,24 @@
+{
+  "name": "parity",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Parity: an autonomous LVR-aware liquidity risk desk on Hedera mainnet that pays its own way. Sells guaranteed risk advice over x402, anchors every decision, forecast and P&L event to HCS, governed by an ENS mandate, and drives a Uniswap v4 dynamic-fee hook.",
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "build": "pnpm -r --if-present build",
+    "test": "pnpm -r --if-present test",
+    "test:contracts": "cd contracts/uniswap-v4 && forge test -vv",
+    "test:all": "pnpm build && pnpm test && pnpm test:contracts",
+    "init:topics": "pnpm --filter @parity/agent init:topics",
+    "dev:gateway": "pnpm --filter @parity/x402-gateway dev",
+    "dev:agent": "pnpm --filter @parity/agent dev",
+    "dev:web": "pnpm --filter @parity/web dev",
+    "agent:once": "pnpm --filter @parity/agent once",
+    "quote": "pnpm --filter @parity/client-cli start",
+    "demo:buyer": "pnpm --filter @parity/hedera-agent-kit-plugin demo:buyer"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^5.9.3"
+  }
+}

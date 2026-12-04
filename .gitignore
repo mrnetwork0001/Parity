@@ -1,0 +1,14 @@
+node_modules
+.next
+dist
+out
+cache
+broadcast
+.env
+.env.local
+*.log
+.DS_Store
+
+# Local agent/gateway books (persisted ledger, forecasts, clearances)
+.parity/
+*.tsbuildinfo
