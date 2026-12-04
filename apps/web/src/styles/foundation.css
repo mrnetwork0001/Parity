@@ -1,0 +1,367 @@
+/*
+ * Parity foundation: the "dark glass" system (ported from Glint's src/design/tokens.css + fonts.css).
+ *   - Near-black warm ground, bone text, 1px hairline cells. No shadows, glows, gradients or big radii.
+ *   - Headlines Geist 300, at most one <em> in Instrument Serif italic in the accent.
+ *   - Labels IBM Plex Mono caps. One accent: signal orange. Gain/loss/warn always paired with a sign or word.
+ * Page CSS is scoped: landing under .lp, the console under .console, docs under .docs.
+ */
+
+@font-face { font-family: "Geist"; src: url("/fonts/geist-sans-latin-300-normal.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+
+  /* ---- Surfaces ---- */
+  --surface-page: #0c0b09;      /* the ground */
+  --surface-raised: #14120f;    /* a cell that needs to lift off the ground */
+  --surface-raised-2: #1b1916;  /* hover / pressed / selected cell */
+  --surface-sunken: #080706;    /* wells, inputs, code */
+  --surface-display: #000000;   /* the G2 glass: the only pure black */
+  --surface-inverse: #ece6d9;   /* bone fill (primary-on-dark buttons) */
+
+  /* ---- Text (contrast on --surface-page) ---- */
+  --text-strong: #f1ece1;       /* headlines. 16.6:1 */
+  --text-body: #c9c3b6;         /* paragraphs. 11.1:1 */
+  --text-muted: #9a9488;        /* secondary, captions. 6.5:1 */
+  --text-faint: #878175;        /* eyebrow numbers, quiet labels. 5.0:1 (4.8:1 on raised) */
+  --text-inverse: #0c0b09;      /* on --surface-inverse */
+
+  /* ---- Rules ---- */
+  --line: #2a2723;              /* hairline between cells */
+  --line-faint: #1b1916;        /* background grid, inner dividers */
+  --line-strong: #4a453d;       /* emphasised rule, control borders (3:1 UI) */
+  --line-bright: #8b857a;       /* fine line work in illustrations */
+
+  /* ---- Accent: signal orange ---- */
+  --accent: #f26a2e;            /* 6.4:1 on page. Text, marks, primary fill */
+  --accent-hover: #ff7f45;
+  --accent-dim: #8a3d1c;        /* accent rules, inactive ticks (decorative) */
+  --accent-wash: rgba(242, 106, 46, 0.1); /* flat tint behind a selected cell */
+  --on-accent: #140a04;         /* text on an --accent fill. 6.3:1 */
+
+  /* ---- Semantic (always with a sign or a word) ---- */
+  --positive: #6fcf97;          /* gains, passed. 10.2:1 */
+  --negative: #f0705f;          /* losses, blocked. 6.6:1 */
+  --warning: #e3b341;           /* caution, testnet. 9.9:1 */
+  --info: #9db4cc;              /* dimension lines, neutral notes. 8.9:1 */
+  --focus: #f1ece1;             /* focus ring: 2px solid, 2px offset */
+
+  /* ---- Phosphor (inside the black readout plate only) ----
+   * Used only inside .readout (the HCS tape). Levels 4..0 = brightest..faintest.
+   */
+  --g2-black: #000000;
+  --g2-phosphor: #4df08f;          /* level 4: primary text */
+  --g2-phosphor-3: #3cc474;        /* level 3: headers */
+  --g2-phosphor-2: #2a8d54;        /* level 2: footers / hints */
+  --g2-phosphor-1: #18502f;        /* level 1: rules, dim marks */
+  --g2-phosphor-0: #0b2416;        /* faint fill */
+
+  /* ---- Legacy aliases (names used by existing page CSS) ---- */
+  --paper: var(--surface-page);
+  --paper-2: var(--surface-raised);
+  --paper-3: var(--surface-raised-2);
+  --ink: var(--text-strong);
+  --ink-2: var(--text-body);
+  --ink-3: var(--text-muted);
+  --rule: var(--line-strong);
+  --rule-soft: var(--line);
+  --rule-faint: var(--line-faint);
+  --signal: var(--accent);
+  --signal-strong: var(--accent);
+  --blue: var(--info);
+  --pos: var(--positive);
+  --neg: var(--negative);
+
+  /* ---- Type families (faces in src/design/fonts.css) ---- */
+  --font-sans: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: var(--font-sans);                 /* headlines: weight 300 */
+  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif; /* accent word, italic */
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-text: var(--font-sans);   /* legacy */
+  --font-cond: var(--font-sans);   /* legacy: was Plex Condensed */
+  --font-code: var(--font-mono);   /* legacy */
+
+  /* ---- Type scale ---- */
+  --text-2xs: 0.6875rem;  /* 11 - mono eyebrow labels */
+  --text-xs: 0.75rem;     /* 12 - meta, captions, tags */
+  --text-sm: 0.875rem;    /* 14 - secondary UI, table cells */
+  --text-base: 1rem;      /* 16 - body */
+  --text-md: 1.125rem;    /* 18 - lead body */
+  --text-lg: 1.25rem;     /* 20 - cell headings */
+  --text-xl: 1.5rem;      /* 24 */
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);   /* 28-36 sub-section titles */
+  --text-3xl: clamp(2.25rem, 1.5rem + 3vw, 4rem);        /* 36-64 section titles */
+  --text-4xl: clamp(2.75rem, 1.2rem + 6.2vw, 6.5rem);    /* 44-104 hero */
+
+  --weight-light: 300;     /* display headlines */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 600;      /* legacy: nothing is heavier than 600 */
+
+  --leading-tight: 0.98;   /* display headlines */
+  --leading-snug: 1.15;    /* headings */
+  --leading-normal: 1.5;   /* body */
+  --leading-relaxed: 1.65; /* long-form */
+
+  --tracking-display: -0.045em;
+  --tracking-heading: -0.03em;
+  --tracking-body: -0.006em;
+  --tracking-eyebrow: 0.14em;   /* mono uppercase labels only */
+
+  /* ---- Spacing (4px base) ---- */
+  --space-0: 0;
+  --space-px: 1px;
+  --space-0-5: 0.125rem; /* 2 */
+  --space-1: 0.25rem;    /* 4 */
+  --space-2: 0.5rem;     /* 8 */
+  --space-3: 0.75rem;    /* 12 */
+  --space-4: 1rem;       /* 16 */
+  --space-5: 1.25rem;    /* 20 */
+  --space-6: 1.5rem;     /* 24 */
+  --space-8: 2rem;       /* 32 */
+  --space-10: 2.5rem;    /* 40 */
+  --space-12: 3rem;      /* 48 */
+  --space-16: 4rem;      /* 64 */
+  --space-20: 5rem;      /* 80 */
+  --space-24: 6rem;      /* 96 */
+  --space-32: 8rem;      /* 128 */
+  --space-section: clamp(5rem, 3rem + 7vw, 10rem); /* vertical rhythm between page sections */
+  --cell-pad: clamp(1.25rem, 0.9rem + 1.2vw, 2rem); /* padding inside a hairline cell */
+
+  /* ---- Radii: nearly square ---- */
+  --radius-0: 0;
+  --radius-xs: 2px;    /* tags, inputs, buttons */
+  --radius-sm: 4px;    /* the display glass, menus */
+  --radius-pill: 999px;/* status dots and the nav pill only */
+
+  /* ---- Layout ---- */
+  --container-sm: 40rem;   /* 640 - text columns */
+  --container-md: 52rem;   /* 832 */
+  --container-lg: 72rem;   /* 1152 - default page width */
+  --container-xl: 80rem;   /* 1280 */
+  --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 2.5rem);
+  /* Side margin of a page column: half of the old centred-container margin
+     ((viewport - container) / 2), never below 1rem. */
+  --page-inset-lg: max(1rem, calc(var(--gutter) / 2), calc((100vw - var(--container-lg)) / 4));
+  --page-inset-xl: max(1rem, calc(var(--gutter) / 2), calc((100vw - var(--container-xl)) / 4));
+  --grid-unit: 4rem;       /* pitch of the faint background grid */
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 360ms;
+  --duration-slower: 700ms;  /* display frame changes, line drawing */
+
+  /* ---- Z-index ---- */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-overlay: 1000;
+  --z-toast: 1100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-slower: 0ms;
+  }
+}
+
+/* Chart series: the accent leads; info blue is the second series; bone is the reference line. */
+:root {
+  --series-1: var(--accent);
+  --series-2: var(--info);
+  --series-3: var(--text-strong);
+  --series-grid: var(--line-faint);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Base                                                                   */
+/* ---------------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--surface-page);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--surface-page);
+  color: var(--text-body);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  letter-spacing: var(--tracking-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4, p, ol, ul, dl, dd, figure, pre, blockquote { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+h1, h2, h3, h4 { font-weight: var(--weight-regular); color: var(--text-strong); }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; }
+button { cursor: pointer; }
+svg { display: block; }
+img { max-width: 100%; }
+
+a { color: var(--text-strong); }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+
+::selection { background: var(--accent); color: var(--on-accent); }
+
+code, kbd, samp {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  letter-spacing: 0;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+strong, b { font-weight: var(--weight-medium); color: var(--text-strong); }
+
+.mono { font-family: var(--font-mono); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.tnum { font-variant-numeric: tabular-nums; }
+.muted { color: var(--text-muted); }
+.faint { color: var(--text-faint); }
+.pos { color: var(--positive); }
+.neg { color: var(--negative); }
+.warn { color: var(--warning); }
+.accent { color: var(--accent); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: var(--z-overlay);
+  padding: 0.6rem 0.9rem; background: var(--accent); color: var(--on-accent);
+  font-size: var(--text-sm); font-weight: var(--weight-medium); text-decoration: none;
+}
+.skip-link:focus { top: 1rem; }
+
+/* ---------------------------------------------------------------------- */
+/* Shared small parts                                                     */
+/* ---------------------------------------------------------------------- */
+
+/* Mono capital label. <b> is the accent number, <i> the faint separator dot. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-regular);
+  line-height: 1.5;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.eyebrow b { font-weight: var(--weight-medium); color: var(--accent); }
+.eyebrow i { font-style: normal; color: var(--text-faint); margin-inline: 0.35em; }
+
+/* Outlined, like a stamp. The word carries the meaning; the colour repeats it. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 1.25rem;
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-muted);
+  vertical-align: 0.1em;
+}
+.tag--ok { color: var(--positive); }
+.tag--bad { color: var(--negative); }
+.tag--warn { color: var(--warning); }
+.tag--signal { color: var(--accent); }
+.tag--info { color: var(--info); }
+.tag--off { color: var(--text-faint); border-style: dashed; }
+
+/* Status: a small mark and its word. Shapes differ as well as colours. */
+.status { display: inline-flex; align-items: baseline; gap: var(--space-2); color: var(--text-strong); white-space: nowrap; }
+.status--muted { color: var(--text-muted); }
+.mk { flex: none; display: inline-block; width: 7px; height: 7px; align-self: center; background: currentColor; }
+.mk--ok { color: var(--positive); border-radius: var(--radius-pill); }
+.mk--warn { color: var(--warning); }
+.mk--bad { width: 9px; height: 8px; color: var(--negative); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.mk--signal { color: var(--accent); border-radius: var(--radius-pill); }
+.mk--idle { background: none; border: 1px solid var(--text-muted); border-radius: var(--radius-pill); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.875rem;
+  padding: 0.7rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--text-strong);
+  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.btn--primary { background: var(--accent); color: var(--on-accent); }
+.btn--primary:hover { background: var(--accent-hover); }
+.btn--ghost { border-color: var(--line-strong); color: var(--text-strong); }
+.btn--ghost:hover { border-color: var(--text-muted); }
+.btn--quiet { padding-inline: 0.75rem; color: var(--text-muted); }
+.btn--quiet:hover { color: var(--text-strong); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.3em; }
+.btn--sm { min-height: 2.25rem; padding: 0.4rem 0.85rem; font-size: var(--text-sm); }
+.btn:disabled { border-color: var(--line); color: var(--text-faint); background: none; cursor: not-allowed; }
+
+/* The Parity mark: a drafted frame with two bars; the lower one is the accent (the fair price). */
+.mark__frame { fill: none; stroke: currentColor; stroke-width: 1; }
+.mark__bar { fill: currentColor; }
+.mark__bar--hot { fill: var(--accent); }
+
+/* Phosphor readout: the one pure-black surface. Used for the HCS tape and verdict readouts. */
+.readout {
+  position: relative;
+  background: var(--g2-black);
+  border-radius: var(--radius-xs);
+  outline: 1px solid var(--line);
+  font-family: var(--font-mono);
+  color: var(--g2-phosphor);
+  font-variant-ligatures: none;
+  overflow: hidden;
+}
+.readout .l4 { color: var(--g2-phosphor); }
+.readout .l3 { color: var(--g2-phosphor-3); }
+.readout .l2 { color: var(--g2-phosphor-2); }
+.readout .l1 { color: var(--g2-phosphor-1); }
