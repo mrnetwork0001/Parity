@@ -1,0 +1,46 @@
+{
+  "name": "@parity/hedera-agent-kit-plugin",
+  "version": "0.1.0",
+  "description": "Hedera Agent Kit v4 plugin for Parity: pay-per-call LP risk advice and pre-trade swap clearances with an on-chain slippage guarantee, paid over x402 in USDC on Hedera.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "keywords": [
+    "hedera",
+    "hedera-agent-kit",
+    "plugin",
+    "x402",
+    "saucerswap",
+    "slippage",
+    "agent"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "typecheck:examples": "tsc -p tsconfig.examples.json",
+    "demo:buyer": "tsc -p tsconfig.json && tsx --env-file-if-exists=../../.env examples/buyer-agent.ts"
+  },
+  "dependencies": {
+    "@hashgraph/hedera-agent-kit": "^4.2.0",
+    "@hiero-ledger/sdk": "^2.91.0",
+    "@x402/core": "^2.33.0",
+    "@x402/fetch": "^2.33.0",
+    "@x402/hedera": "^2.33.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "saucer-swap-plugin": "^0.3.1",
+    "tsx": "^4.23.15"
+  }
+}
