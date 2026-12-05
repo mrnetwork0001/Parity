@@ -1,0 +1,408 @@
+{
+ "readAt": "2026-12-05T18:36:01.393Z",
+ "hedera": {
+  "trade_sell": {
+   "what": "live swap: SELL_HBAR 111.798313 HBAR on SaucerSwap V2",
+   "network": "Hedera mainnet",
+   "transactionId": "0.0.10977343@1796489505.632112037",
+   "consensusTimestamp": "1796489513.577334104",
+   "timestampISO": "2026-12-05T16:51:53Z",
+   "name": "CONTRACTCALL",
+   "result": "SUCCESS",
+   "memo": "",
+   "chargedFeeTinybar": 35182200,
+   "tokenTransfers": [
+    {
+     "token": "0.0.456858",
+     "account": "0.0.3964804",
+     "amount": -4997480,
+     "nonce": 1
+    },
+    {
+     "token": "0.0.456858",
+     "account": "0.0.10977343",
+     "amount": 4997480,
+     "nonce": 1
+    },
+    {
+     "token": "0.0.1456986",
+     "account": "0.0.1456985",
+     "amount": 11179831300,
+     "nonce": 3
+    },
+    {
+     "token": "0.0.1456986",
+     "account": "0.0.1456985",
+     "amount": -11179831300,
+     "nonce": 4
+    },
+    {
+     "token": "0.0.1456986",
+     "account": "0.0.3949434",
+     "amount": 11179831300,
+     "nonce": 4
+    },
+    {
+     "token": "0.0.1456986",
+     "account": "0.0.3949434",
+     "amount": -11179831300,
+     "nonce": 5
+    },
+    {
+     "token": "0.0.1456986",
+     "account": "0.0.3964804",
+     "amount": 11179831300,
+     "nonce": 5
+    }
+   ],
+   "hbarTransfers": [
+    {
+     "account": "0.0.1456985",
+     "amount": 11179831300
+    },
+    {
+     "account": "0.0.10977343",
+     "amount": -11215013500
+    }
+   ],
+   "children": 6,
+   "explorer": "https://hashscan.io/mainnet/transaction/1796489513.577334104"
+  },
+  "trade_buy": {
+   "what": "live swap: BUY_HBAR 1.223694 USDC on SaucerSwap V2",
+   "network": "Hedera mainnet",
+   "transactionId": "0.0.10977343@1796489593.943636753",
+   "consensusTimestamp": "1796489602.072138980",
+   "timestampISO": "2026-12-05T16:53:22Z",
+   "name": "CONTRACTCALL",
+   "result": "SUCCESS",
+   "memo": "",
+   "chargedFeeTinybar": 171524876,
+   "tokenTransfers": [
+    {
+     "token": "0.0.1456986",
+     "account": "0.0.3949434",
+     "amount": 2726895873,
+     "nonce": 1
+    },
+    {
+     "token": "0.0.1456986",
+     "account": "0.0.3964804",
+     "amount": -2726895873,
+     "nonce": 1
+    },
+    {
+     "token": "0.0.456858",
+     "account": "0.0.3964804",
+     "amount": 1223694,
+     "nonce": 3
+    },
+    {
+     "token": "0.0.456858",
+     "account": "0.0.10977343",
+     "amount": -1223694,
+     "nonce": 3
+    },
+    {
+     "token": "0.0.1456986",
+     "account": "0.0.1456985",
+     "amount": 2726895873,
+     "nonce": 7
+    },
+    {
+     "token": "0.0.1456986",
+     "account": "0.0.3949434",
+     "amount": -2726895873,
+     "nonce": 7
+    },
+    {
+     "token": "0.0.1456986",
+     "account": "0.0.1456985",
+     "amount": -2726895873,
+     "nonce": 8
+    }
+   ],
+   "hbarTransfers": [
+    {
+     "account": "0.0.1456985",
+     "amount": -2726895873
+    },
+    {
+     "account": "0.0.10977343",
+     "amount": 2555370997
+    }
+   ],
+   "children": 8,
+   "explorer": "https://hashscan.io/mainnet/transaction/1796489602.072138980"
+  },
+  "pay_first_external": {
+   "what": "x402 quote paid by 0.0.10978412 (HashPack), settled by Blocky402",
+   "network": "Hedera mainnet",
+   "transactionId": "0.0.10571514@1796493264.813637303",
+   "consensusTimestamp": "1796493270.097007104",
+   "timestampISO": "2026-12-05T17:54:30Z",
+   "name": "CRYPTOTRANSFER",
+   "result": "SUCCESS",
+   "memo": "",
+   "chargedFeeTinybar": 2477737,
+   "tokenTransfers": [
+    {
+     "token": "0.0.456858",
+     "account": "0.0.10977343",
+     "amount": 41600,
+     "nonce": 0
+    },
+    {
+     "token": "0.0.456858",
+     "account": "0.0.10978412",
+     "amount": -41600,
+     "nonce": 0
+    }
+   ],
+   "hbarTransfers": [
+    {
+     "account": "0.0.10571514",
+     "amount": -2477737
+    }
+   ],
+   "children": 0,
+   "explorer": "https://hashscan.io/mainnet/transaction/1796493270.097007104"
+  },
+  "pay_last_external": {
+   "what": "x402 quote paid by 0.0.10978412, 22nd payment",
+   "network": "Hedera mainnet",
+   "transactionId": "0.0.10571514@1796494562.760465589",
+   "consensusTimestamp": "1796494571.117682913",
+   "timestampISO": "2026-12-05T18:16:11Z",
+   "name": "CRYPTOTRANSFER",
+   "result": "SUCCESS",
+   "memo": "",
+   "chargedFeeTinybar": 2429470,
+   "tokenTransfers": [
+    {
+     "token": "0.0.456858",
+     "account": "0.0.10977343",
+     "amount": 16200,
+     "nonce": 0
+    },
+    {
+     "token": "0.0.456858",
+     "account": "0.0.10978412",
+     "amount": -16200,
+     "nonce": 0
+    }
+   ],
+   "hbarTransfers": [
+    {
+     "account": "0.0.10571514",
+     "amount": -2429470
+    }
+   ],
+   "children": 0,
+   "explorer": "https://hashscan.io/mainnet/transaction/1796494571.117682913"
+  }
+ },
+ "hcs": {
+  "veto": {
+   "what": "decision vetoed at toxicity 98.09",
+   "topic": "0.0.10977368",
+   "sequenceNumber": 137,
+   "consensusTimestamp": "1796480717.559122104",
+   "timestampISO": "2026-12-05T14:25:17Z",
+   "payload": {
+    "schema": "parity.decision.v1",
+    "poolId": "saucerswap-hbar-usdc-v2",
+    "finalAction": "HOLD",
+    "approved": false,
+    "proposalSource": "QUANT_ONLY_CONSERVATION",
+    "toxicityScore": 98.09,
+    "regime": "TOXIC",
+    "venuePx": 0.044738665,
+    "refPx": 0.0454365,
+    "expectedNetEvUsd": 0.001,
+    "lpEdgeDailyPct": 0.055139,
+    "failed": [
+     "POSITIVE_EV_GATE",
+     "TREASURY_SURVIVAL"
+    ],
+    "decisionProofHash": "81e9653d06abe9e1c04bcae01afea847dc6ced3eb7fbb94ca31f56489b9434c4",
+    "ts": 1796480717177
+   },
+   "explorer": "https://hashscan.io/mainnet/transaction/1796480717.559122104"
+  },
+  "exec_sell": {
+   "what": "execution record of the SELL_HBAR swap",
+   "topic": "0.0.10977368",
+   "sequenceNumber": 227,
+   "consensusTimestamp": "1796489522.771468104",
+   "timestampISO": "2026-12-05T16:52:02Z",
+   "payload": {
+    "schema": "parity.execution.v1",
+    "action": "REBALANCE_RANGE",
+    "side": "SELL_HBAR",
+    "amountIn": 111.798313,
+    "quotedOut": 4.996817,
+    "costBps": 6.37,
+    "tx": "0.0.10977343@1796489505.632112037",
+    "proof": "4922e3e12c53eabcbaa097a9fb0f546ac515fb9330f877f8dd7fb9ad82b1f799"
+   },
+   "explorer": "https://hashscan.io/mainnet/transaction/1796489522.771468104"
+  },
+  "anchor_273": {
+   "what": "decision anchored for the verified quote",
+   "topic": "0.0.10977368",
+   "sequenceNumber": 273,
+   "consensusTimestamp": "1796494616.313662598",
+   "timestampISO": "2026-12-05T18:16:56Z",
+   "payload": {
+    "schema": "parity.decision.v1",
+    "poolId": "saucerswap-hbar-usdc-v2",
+    "finalAction": "HOLD",
+    "approved": true,
+    "proposalSource": "QUANT_ONLY_CONSERVATION",
+    "toxicityScore": 55.18,
+    "regime": "ELEVATED",
+    "venuePx": 0.046223454,
+    "refPx": 0.04612671,
+    "expectedNetEvUsd": -0.047,
+    "lpEdgeDailyPct": 0.089482,
+    "failed": [],
+    "decisionProofHash": "e2fc2acaceb3d0ad4939db6efcf4f4d8ed8f34fd8a9d0de315e0ef8f40aed22a",
+    "ts": 1796494613251
+   },
+   "explorer": "https://hashscan.io/mainnet/transaction/1796494616.313662598"
+  },
+  "counts": {
+   "decisions": {
+    "topic": "0.0.10977368",
+    "messages": 291
+   },
+   "pnl": {
+    "topic": "0.0.10977369",
+    "messages": 91
+   },
+   "track": {
+    "topic": "0.0.10977370",
+    "messages": 76
+   }
+  },
+  "decisionRecords": 238,
+  "x402": {
+   "external": 23,
+   "externalUsd": 0.4647,
+   "externalPayers": [
+    "0.0.10978412"
+   ],
+   "first": {
+    "seq": 59,
+    "ts": "2026-12-05T17:54:32Z",
+    "payer": "0.0.10978412",
+    "usd": 0.0416,
+    "builder": false,
+    "tx": "0.0.10571514@1796493264.813637303"
+   },
+   "last": {
+    "seq": 91,
+    "ts": "2026-12-05T18:34:08Z",
+    "payer": "0.0.10978412",
+    "usd": 0.0149,
+    "builder": false,
+    "tx": "0.0.10571514@1796495640.547082278"
+   },
+   "builderExcluded": 2
+  }
+ },
+ "evm": {
+  "ens_register": {
+   "what": "ETHRegistrar.register(parity-vault.eth, 90 days)",
+   "network": "Ethereum mainnet",
+   "hash": "0xc7abba17c7ce0e1c39a861787610073b229dc562ea31a797dd239265e46c233d",
+   "found": true,
+   "status": "success",
+   "blockNumber": 26565329,
+   "timestampISO": "2026-12-05T17:00:11Z",
+   "from": "0xb28f6afdc80d1f0e178c4c415b2a7468f00f5cdb",
+   "to": "0xd6d8369e55c94ae8afa714e6cf7ab5be54d5cc81",
+   "explorer": "https://etherscan.io/tx/0xc7abba17c7ce0e1c39a861787610073b229dc562ea31a797dd239265e46c233d"
+  },
+  "ens_userregistry": {
+   "what": "UserRegistry proxy for parity-vault.eth",
+   "network": "Ethereum mainnet",
+   "hash": "0x4fa21d9b36576d8ee1e93d8a0334aecc1db53ae0732d4619e2b093a0d32c184e",
+   "found": true,
+   "status": "success",
+   "blockNumber": 26565334,
+   "timestampISO": "2026-12-05T17:01:11Z",
+   "from": "0xb28f6afdc80d1f0e178c4c415b2a7468f00f5cdb",
+   "to": "0x6b9bcaad92b05ed24d3e01950048b73e8633053f",
+   "explorer": "https://etherscan.io/tx/0x4fa21d9b36576d8ee1e93d8a0334aecc1db53ae0732d4619e2b093a0d32c184e"
+  },
+  "ens_subregistry": {
+   "what": "setSubregistry(parity-vault.eth)",
+   "network": "Ethereum mainnet",
+   "hash": "0x493fc0f632c7ad1180be04baf5a0e8f9479bb2483ef4213dda86d00a8a316c02",
+   "found": true,
+   "status": "success",
+   "blockNumber": 26565341,
+   "timestampISO": "2026-12-05T17:02:35Z",
+   "from": "0xb28f6afdc80d1f0e178c4c415b2a7468f00f5cdb",
+   "to": "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
+   "explorer": "https://etherscan.io/tx/0x493fc0f632c7ad1180be04baf5a0e8f9479bb2483ef4213dda86d00a8a316c02"
+  },
+  "erc8004_register": {
+   "what": "ERC-8004 IdentityRegistry.register (agent 56852)",
+   "network": "Ethereum mainnet",
+   "hash": "0xd34a19c0fc09e501f02aefe6e6b0b8fe468c37653849a90f8684927b51178f64",
+   "found": true,
+   "status": "success",
+   "blockNumber": 26565343,
+   "timestampISO": "2026-12-05T17:02:59Z",
+   "from": "0xb28f6afdc80d1f0e178c4c415b2a7468f00f5cdb",
+   "to": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+   "explorer": "https://etherscan.io/tx/0xd34a19c0fc09e501f02aefe6e6b0b8fe468c37653849a90f8684927b51178f64"
+  },
+  "ens_profile": {
+   "what": "publish profile: resolver.multicall(24 setters) on desk.parity-vault.eth",
+   "network": "Ethereum mainnet",
+   "hash": "0xa3819965ef09a54005868da6d2de1d98a7517f79f5d734fc2398fc81dbfd64c6",
+   "found": true,
+   "status": "success",
+   "blockNumber": 26565349,
+   "timestampISO": "2026-12-05T17:04:11Z",
+   "from": "0xb28f6afdc80d1f0e178c4c415b2a7468f00f5cdb",
+   "to": "0x45198139b595c77d29684284e1bd7a5e5fc72040",
+   "explorer": "https://etherscan.io/tx/0xa3819965ef09a54005868da6d2de1d98a7517f79f5d734fc2398fc81dbfd64c6"
+  }
+ },
+ "unichain": {
+  "hook_deploy": {
+   "what": "ParityLvrShieldHook deployed (CREATE2)",
+   "network": "Unichain",
+   "hash": "0xcc13393ea8d066bb78e412989a54422fbfb4cd8c7dc334ce913111bf12124c1b",
+   "found": true,
+   "status": "success",
+   "blockNumber": 65741921,
+   "timestampISO": "2026-12-05T17:04:40Z",
+   "from": "0x3702d7f0f625a25c819b0368a6fd5e85513e8414",
+   "to": "0x4e59b44847b379578588920ca78fbf26c0b4956c",
+   "explorer": "https://uniscan.xyz/tx/0xcc13393ea8d066bb78e412989a54422fbfb4cd8c7dc334ce913111bf12124c1b"
+  },
+  "hook_score_47": {
+   "what": "setToxicityOracle(47, false)",
+   "network": "Unichain",
+   "hash": "0x6f071e0b5e1b3ac5f802cb803af0768bcae19e0e1b93bbe38a47b8bf5114dbf3",
+   "found": true,
+   "status": "success",
+   "blockNumber": 65746466,
+   "timestampISO": "2026-12-05T18:20:25Z",
+   "from": "0x3702d7f0f625a25c819b0368a6fd5e85513e8414",
+   "to": "0x8f28501b07e8d7985b9fef67019a283d7ee56080",
+   "explorer": "https://uniscan.xyz/tx/0x6f071e0b5e1b3ac5f802cb803af0768bcae19e0e1b93bbe38a47b8bf5114dbf3"
+  },
+  "live": {
+   "hook": "0x8F28501B07e8D7985b9fef67019A283D7ee56080",
+   "currentFee": 4870,
+   "readAt": "2026-12-05T18:36:03.549Z"
+  }
+ }
+}

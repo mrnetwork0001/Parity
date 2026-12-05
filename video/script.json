@@ -1,0 +1,156 @@
+{
+  "title": "Parity: the LP desk that pays its own way",
+  "model": "eleven_multilingual_v2",
+  "voices": {
+    "narrator": {
+      "name": "Ola (Nigerian storyteller)",
+      "id": "8P18CIVcRlwP98FOjZDm",
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.8,
+        "style": 0.2,
+        "use_speaker_boost": true,
+        "speed": 1.08
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "problem",
+      "seconds": 17.5,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "Liquidity providers lose money whenever a pool's price goes stale. On December fifth, HBAR sat at four point four seven cents on SaucerSwap, and four point five four everywhere else. Fast traders take that gap. Now AI agents trade it too, with nothing checking first.",
+          "say": "Liquidity providers lose money whenever a pool's price goes stale. On December fifth, H-bar sat at four point four seven cents on Saucer Swap, and four point five four everywhere else. Fast traders take that gap. Now AI agents trade it too, with nothing checking first."
+        }
+      ]
+    },
+    {
+      "id": "hedera",
+      "seconds": 13.5,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "Hedera is where that check belongs. Fees are a fixed fraction of a cent, so every decision goes on chain. The Consensus Service timestamps each one in seconds. And USDC is native, so agents pay per call.",
+          "say": "Hedera is where that check belongs. Fees are a fixed fraction of a cent, so every decision goes on chain. The Consensus Service timestamps each one in seconds. And U S D C is native, so agents pay per call."
+        }
+      ]
+    },
+    {
+      "id": "turn",
+      "seconds": 7.2,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "Parity is that check. The LP desk that pays its own way.",
+          "say": "Parity is that check. The L P desk that pays its own way."
+        }
+      ]
+    },
+    {
+      "id": "how",
+      "seconds": 14.4,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "Every minute it reads the pool, a Kraken and CoinGecko reference, volatility and order flow. A model proposes, and the desk pays 0G Compute for every call. Eight fixed checks decide. Nothing moves until the verdict is on Hedera."
+        }
+      ]
+    },
+    {
+      "id": "veto",
+      "seconds": 11,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "At two twenty-five that afternoon, toxicity hit ninety-eight out of a hundred. The model wanted to trade. Two checks said no, and nothing moved."
+        }
+      ]
+    },
+    {
+      "id": "ens",
+      "seconds": 15.4,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "Its limits live on ENS. A twenty dollar cap, a sixty basis point slippage ceiling, one allowed pool, and a kill switch the owner holds. The agent reads them every cycle.",
+          "say": "Its limits live on E N S. A twenty dollar cap, a sixty basis point slippage ceiling, one allowed pool, and a kill switch the owner holds. The agent reads them every cycle."
+        }
+      ]
+    },
+    {
+      "id": "trade",
+      "seconds": 14.8,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "When every check passes, it trades on mainnet. At four fifty-one PM, it sold a hundred and twelve HBAR for just under five USDC, at six basis points of cost.",
+          "say": "When every check passes, it trades on mainnet. At four fifty-one P M, it sold a hundred and twelve H-bar for just under five U S D C, at six basis points of cost."
+        }
+      ]
+    },
+    {
+      "id": "sell",
+      "seconds": 16.4,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "And it sells what it knows. Any agent can buy a toxicity quote for a cent or two, in USDC or HBAR, over x402. A retry never charges twice. People can pay with HashPack, right in the app."
+        }
+      ]
+    },
+    {
+      "id": "proof",
+      "seconds": 11.8,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "Every quote says how old it is, and carries its proof: the exact data behind the hash, and where Hedera stamped it. A buyer can check it without trusting us."
+        }
+      ]
+    },
+    {
+      "id": "uniswap",
+      "seconds": 12,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "The same score runs a Uniswap v4 hook on Unichain. When flow turns toxic, the pool's fee rises with it. If the signal goes stale, it falls back to safe.",
+          "say": "The same score runs a Uniswap v four hook on Uni chain. When flow turns toxic, the pool's fee rises with it. If the signal goes stale, it falls back to safe."
+        }
+      ]
+    },
+    {
+      "id": "books",
+      "seconds": 12.6,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "It keeps its own books. An outside account has bought over twenty quotes: about forty-five cents in, against twenty cents of on-chain cost. Our own test payments don't count."
+        }
+      ]
+    },
+    {
+      "id": "unique",
+      "seconds": 7.8,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "It knows when not to trade. It earns from what it knows. And it proves every step on chain."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "seconds": 10,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "Parity. The LP desk that pays its own way. Running now on Hedera mainnet.",
+          "say": "Parity. The L P desk that pays its own way. Running now on Hedera mainnet."
+        }
+      ]
+    }
+  ]
+}

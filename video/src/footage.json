@@ -1,0 +1,255 @@
+{
+ "buy": {
+  "file": "footage/buy.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 389,
+  "marks": {
+   "buy.click": 45,
+   "buy.open": 91,
+   "buy.connect": 169,
+   "buy.qr": 247
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "parity.mrnetwork.tech/app",
+  "rects": {}
+ },
+ "decisions": {
+  "file": "footage/decisions.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 390,
+  "marks": {
+   "decisions.scroll": 120
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "parity.mrnetwork.tech/app#decisions",
+  "rects": {}
+ },
+ "economics": {
+  "file": "footage/economics.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 420,
+  "marks": {
+   "economics.scroll": 150
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "parity.mrnetwork.tech/app#economics",
+  "rects": {}
+ },
+ "etherscan_ens": {
+  "file": "footage/etherscan_ens.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 186,
+  "marks": {},
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "etherscan.io/tx/0xc7abba17c7ce0e1c39a861787610073b229dc562ea31a797dd239265e46c233d",
+  "rects": {}
+ },
+ "hcs": {
+  "file": "footage/hcs.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 216,
+  "marks": {},
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "parity.mrnetwork.tech/app#hcs",
+  "rects": {}
+ },
+ "hero": {
+  "file": "footage/hero.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 365,
+  "marks": {
+   "hero.scroll": 134
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "parity.mrnetwork.tech",
+  "rects": {}
+ },
+ "hook": {
+  "file": "footage/hook.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 419,
+  "marks": {
+   "hook.scroll": 150
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "parity.mrnetwork.tech/app#hook",
+  "rects": {}
+ },
+ "identity": {
+  "file": "footage/identity.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 422,
+  "marks": {
+   "identity.scroll": 150
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "parity.mrnetwork.tech/app#identity",
+  "rects": {}
+ },
+ "market": {
+  "file": "footage/market.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 450,
+  "marks": {
+   "market.scroll": 180
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "parity.mrnetwork.tech/app#market",
+  "rects": {}
+ },
+ "overview": {
+  "file": "footage/overview.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 452,
+  "marks": {
+   "overview.scroll": 180
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "parity.mrnetwork.tech/app#overview",
+  "rects": {}
+ },
+ "scan_pay": {
+  "file": "footage/scan_pay.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 366,
+  "marks": {
+   "scan_pay.scroll": 150
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "hashscan.io/mainnet/transaction/1796493270.097007104",
+  "rects": {}
+ },
+ "scan_topic": {
+  "file": "footage/scan_topic.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 396,
+  "marks": {
+   "scan_topic.scroll": 180
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "hashscan.io/mainnet/topic/0.0.10977368",
+  "rects": {}
+ },
+ "scan_trade": {
+  "file": "footage/scan_trade.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 368,
+  "marks": {
+   "scan_trade.scroll": 150
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "hashscan.io/mainnet/transaction/1796489513.577334104",
+  "rects": {}
+ },
+ "track": {
+  "file": "footage/track.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 450,
+  "marks": {
+   "track.scroll": 180
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "parity.mrnetwork.tech/app#track",
+  "rects": {}
+ },
+ "uniscan": {
+  "file": "footage/uniscan.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 186,
+  "marks": {},
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "uniscan.xyz/tx/0x6f071e0b5e1b3ac5f802cb803af0768bcae19e0e1b93bbe38a47b8bf5114dbf3",
+  "rects": {}
+ },
+ "verify": {
+  "file": "footage/verify.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 306,
+  "marks": {
+   "verify.scroll": 120
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "parity.mrnetwork.tech/verify/decision",
+  "rects": {}
+ }
+}

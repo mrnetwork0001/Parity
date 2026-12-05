@@ -1,0 +1,248 @@
+{
+"source": "Mirror Node /topics/0.0.10977368/messages, read 2026-12-05 ~18:30 UTC",
+"rows": [
+{
+"seq": 120,
+"ts": "1796478841.690648345",
+"tox": 55.92,
+"regime": "ELEVATED",
+"action": "HOLD",
+"approved": true,
+"hash": "b32956a9cdfe910b15c4a951c644ea72b8aa401faecbdfff8983602526435094"
+},
+{
+"seq": 122,
+"ts": "1796479087.132347104",
+"tox": 82,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": false,
+"hash": "869591cb74a4051d23ee38eafca9b88778f437092191fef4faf88a388cb2814c"
+},
+{
+"seq": 123,
+"ts": "1796479330.411848139",
+"tox": 72.15,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": false,
+"hash": "c83eda7390eb5fe2a5404f25b68a7a16f0cd94275e05304af84557ea8da08636"
+},
+{
+"seq": 125,
+"ts": "1796479464.176948104",
+"tox": 68.83,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": false,
+"hash": "f6525c3f01f41ad2e1df8f9b21010a1a07184f52a437a0389621e7d3e3e3342a"
+},
+{
+"seq": 127,
+"ts": "1796479712.561847104",
+"tox": 75.1,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": true,
+"hash": "67fb3f1ad30ca50031eef59d17e8a0d6e1f5b08481b5c01c8ac7f59e7455974a"
+},
+{
+"seq": 129,
+"ts": "1796479841.878347104",
+"tox": 95.88,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": true,
+"hash": "dfdd68de66d758e0b3b6dea59222f60e08574c2c21eeed3d2ea7d58486e65a89"
+},
+{
+"seq": 130,
+"ts": "1796479965.532255378",
+"tox": 95.88,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": true,
+"hash": "bf86caed5f8bd3f531337f5f998fdeed22e8359e2b73e988bb77a7b40e6f54cb"
+},
+{
+"seq": 131,
+"ts": "1796480091.511740954",
+"tox": 95.88,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": true,
+"hash": "010c3e6ecd76f69a6acb1ef2257aecee5e3b99dfc286895d11b5c4601bcc3793"
+},
+{
+"seq": 133,
+"ts": "1796480337.633977137",
+"tox": 95.8,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": false,
+"hash": "9e7dd92e45faf6d128203c1add6d40d1069d8bd382a7cd933180310d52650588"
+},
+{
+"seq": 135,
+"ts": "1796480466.586250104",
+"tox": 98.06,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": false,
+"hash": "32e8817cc8fe0982491ee2f97868df0a2de6424a9f71b40e5dc294b02fcea3d6"
+},
+{
+"seq": 136,
+"ts": "1796480590.694363769",
+"tox": 98.06,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": false,
+"hash": "30bd5643b62ac8ad5f6655002f1b1764dce1a74aa90d75f3171c676af03b0c28"
+},
+{
+"seq": 137,
+"ts": "1796480717.559122104",
+"tox": 98.09,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": false,
+"hash": "81e9653d06abe9e1c04bcae01afea847dc6ced3eb7fbb94ca31f56489b9434c4"
+},
+{
+"seq": 139,
+"ts": "1796480966.469028104",
+"tox": 98.09,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": false,
+"hash": "a0c75b8893be63e150d2985d67599fd2cac822b2b7c25ac59103198f312c1204"
+},
+{
+"seq": 141,
+"ts": "1796481092.954370378",
+"tox": 89.94,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": false,
+"hash": "2196f6cdf918131261295e3f06429b5554d3340abe137f6394da6ca886d2c488"
+},
+{
+"seq": 142,
+"ts": "1796481216.397530437",
+"tox": 83.37,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": false,
+"hash": "4021332b0b98d463672b56e6a3a64952d554e24a3135b38040735da8b8ee7179"
+},
+{
+"seq": 143,
+"ts": "1796481344.726963483",
+"tox": 70.02,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": false,
+"hash": "ecc8445e22c061f44dee20e12e21487e338a567058b12206dd4e78da95fa185a"
+},
+{
+"seq": 145,
+"ts": "1796481596.831026104",
+"tox": 59.66,
+"regime": "ELEVATED",
+"action": "HOLD",
+"approved": true,
+"hash": "0c3e2fd6c0564bd675646d71ba480fa7fc09f23befbb74981d588c355ee87db7"
+},
+{
+"seq": 147,
+"ts": "1796481725.520324104",
+"tox": 69.96,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": false,
+"hash": "49e21222e123e351fb52871016739260c3ad6341543f02562279a4cd09ef5f87"
+},
+{
+"seq": 148,
+"ts": "1796481852.174254104",
+"tox": 59.61,
+"regime": "ELEVATED",
+"action": "HOLD",
+"approved": true,
+"hash": "b28d269048b89ef8bb3f65a840b2b9bf9d20d51f8b057db93680bded2b3c5f2b"
+},
+{
+"seq": 149,
+"ts": "1796481978.125377104",
+"tox": 65.89,
+"regime": "TOXIC",
+"action": "HOLD",
+"approved": true,
+"hash": "6e32ec221610eac4d43bea99cf9a413ede0c2dc565bc5359a8ca06de75a5aba8"
+},
+{
+"seq": 151,
+"ts": "1796482225.170860996",
+"tox": 60.61,
+"regime": "ELEVATED",
+"action": "HOLD",
+"approved": true,
+"hash": "0869131047b0c671c75db1fb89c759e747e1929f416afd47492645c957568cdd"
+},
+{
+"seq": 153,
+"ts": "1796482353.731010795",
+"tox": 55.12,
+"regime": "ELEVATED",
+"action": "HOLD",
+"approved": true,
+"hash": "22531ae80bd4737ec266da3c4fd93d6a01f73894d98db2a73c26e74a7acf509b"
+},
+{
+"seq": 154,
+"ts": "1796482485.150058104",
+"tox": 48.95,
+"regime": "ELEVATED",
+"action": "HOLD",
+"approved": true,
+"hash": "ff8ab09a851f68601dac816a64d2e63139b323e6ef172e3dff289541dc7f2e74"
+},
+{
+"seq": 155,
+"ts": "1796482615.380205104",
+"tox": 47.96,
+"regime": "ELEVATED",
+"action": "HOLD",
+"approved": true,
+"hash": "263eff687f4f6e8b0adcb2d2480238d3390e519e617511ffbd668b2e54c43109"
+},
+{
+"seq": 157,
+"ts": "1796482867.024612984",
+"tox": 51.54,
+"regime": "ELEVATED",
+"action": "HOLD",
+"approved": true,
+"hash": "70b217452241097cec6172fd7a000bacb72c5a6b7d58feb8c09169f2f17f53f6"
+},
+{
+"seq": 159,
+"ts": "1796482999.068193104",
+"tox": 63.33,
+"regime": "ELEVATED",
+"action": "HOLD",
+"approved": true,
+"hash": "77f6a6c3f9e14ccfdf73dd80dfcde169d28ed4d886db28c4d949276d87c285b4"
+},
+{
+"seq": 160,
+"ts": "1796483122.246487085",
+"tox": 54.73,
+"regime": "ELEVATED",
+"action": "HOLD",
+"approved": true,
+"hash": "ac34a42c927b5dbc4a146e0ee0ee647de99e179b706978f6cd4f9c12066fd205"
+}
+]
+}
