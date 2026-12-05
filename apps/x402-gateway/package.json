@@ -15,6 +15,8 @@
     "@parity/ens": "workspace:*",
     "@parity/quant-kernel": "workspace:*",
     "@x402/core": "^2.33.0",
+    "@x402/evm": "2.33.0",
+    "@x402/extensions": "2.33.0",
     "@x402/hedera": "^2.33.0",
     "@x402/hono": "^2.33.0",
     "hono": "^4.13.23",

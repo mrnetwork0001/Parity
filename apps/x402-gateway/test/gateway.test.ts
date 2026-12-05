@@ -326,6 +326,9 @@ test("paid toxicity quote carries freshness, a quote id and a verifiable, HCS-an
 
   const challenge = await app.request("/x402/toxicity-quote?pair=HBAR-USDC");
   assert.equal(challenge.status, 402);
+  const freeQuoteId = challenge.headers.get("x-parity-quote-id");
+  assert.match(freeQuoteId ?? "", /^q_[0-9a-f]{16}$/, "the free 402 names the current quote");
+  assert.ok(Number(challenge.headers.get("x-parity-quote-valid-until")) > Date.now());
   const required = JSON.parse(Buffer.from(challenge.headers.get("payment-required")!, "base64").toString()) as {
     accepts: Array<{ extra: Record<string, unknown> }>;
     resource: unknown;
@@ -344,9 +347,20 @@ test("paid toxicity quote carries freshness, a quote id and a verifiable, HCS-an
     quoteId: string;
     freshness: { ageMs: number; validUntilMs: number; scoredAtMs: number; liveVenueCheck: { driftBps: number } | null };
     provenance: Record<string, string>;
-    verification: { proofPayload: string; hcsAnchor: { sequenceNumber: number; mirrorMessageUrl: string } };
+    verification: {
+      proofPayload: string;
+      hcsAnchor: { sequenceNumber: number; mirrorMessageUrl: string };
+      soldParams: { committed: boolean; matches: boolean; fields: string[] };
+    };
+    quote: Record<string, unknown>;
   };
   assert.equal(paid.headers.get("x-parity-quote-id"), body.quoteId);
+  assert.equal(body.quoteId, freeQuoteId, "same quote until the desk rescores: a holder of this id need not pay again");
+  // The numbers the buyer acts on are the ones the HCS-anchored proof hashed.
+  assert.deepEqual(body.verification.soldParams, { committed: true, matches: true, fields: body.verification.soldParams.fields, mismatched: [] });
+  const sold = (JSON.parse(body.verification.proofPayload) as { sold: Record<string, unknown> }).sold;
+  for (const k of body.verification.soldParams.fields) assert.equal(sold[k], body.quote[k], k);
+  assert.equal(body.verification.soldParams.fields.length, 5);
   assert.match(body.quoteId, /^q_[0-9a-f]{16}$/);
   assert.ok(body.freshness.ageMs >= 30_000 && body.freshness.ageMs < 40_000);
   assert.ok(body.freshness.validUntilMs > Date.now());
@@ -380,4 +394,139 @@ test("a stale toxicity quote is refused before settlement", async () => {
   const res = await app.request("/x402/toxicity-quote", { headers: { "payment-signature": signature } });
   assert.equal(res.status, 503);
   assert.equal(res.headers.get("payment-response"), null, "nothing settled");
+});
+
+test("an EVM rail is offered next to Hedera when configured, never for the Hedera-refunded clearance", async () => {
+  const evmFacilitator: FacilitatorClient = {
+    verify: async () => ({ isValid: true }),
+    settle: async () => ({ success: true, transaction: "0x" + "ab".repeat(32), network: "eip155:8453", payer: "0x1111111111111111111111111111111111111111" }),
+    getSupported: async () => ({ kinds: [{ x402Version: 2, scheme: "exact", network: "eip155:8453" }], extensions: [], signers: {} }),
+  };
+  const { app } = makeApp({ evmPayTo: "0x2222222222222222222222222222222222222222", evmFacilitatorClient: evmFacilitator });
+  const decode = (r: Response) =>
+    JSON.parse(Buffer.from(r.headers.get("payment-required")!, "base64").toString()) as {
+      accepts: Array<{ network: string; payTo: string; asset: string; amount: string; extra?: Record<string, unknown> }>;
+    };
+  const quote = decode(await app.request("/x402/toxicity-quote"));
+  assert.deepEqual(quote.accepts.map((a) => a.network), ["hedera:mainnet", "hedera:mainnet", "eip155:8453"]);
+  const evm = quote.accepts[2];
+  assert.equal(evm.payTo, "0x2222222222222222222222222222222222222222");
+  assert.equal(evm.asset.toLowerCase(), "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "USDC on Base");
+  assert.equal(evm.amount, quote.accepts[0].amount, "same USD price on both rails");
+
+  const exec = decode(
+    await app.request("/x402/protected-execute", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ side: "SELL_HBAR", amountIn: 10, maxSlippageBps: 50 }),
+    })
+  );
+  assert.deepEqual(exec.accepts.map((a) => a.network), ["hedera:mainnet"]);
+
+  const ucp = (await (await app.request("/.well-known/ucp")).json()) as { x402: { rails: Array<{ network: string }> } };
+  assert.deepEqual(ucp.x402.rails.map((r) => r.network), ["hedera:mainnet", "hedera:mainnet", "eip155:8453"]);
+});
+
+/** Push a fresh snapshot and decision so paid routes answer (outside bootstrap). */
+async function warm(app: ReturnType<typeof makeApp>["app"]) {
+  const { evaluateDecision, computeUnitEconomics } = await import("@parity/quant-kernel");
+  const fresh = { ...snapshot, timestampMs: Date.now() - 10_000 };
+  const decision = evaluateDecision({
+    snapshot: fresh,
+    mandate,
+    economics: computeUnitEconomics([], 0.01),
+    proposal: { source: "QUANT_ONLY_CONSERVATION", action: "HOLD", notionalUsd: 0, targetTickLower: fresh.currentTickLower, targetTickUpper: fresh.currentTickUpper, hedgeDeltaUsd: 0, slippageBps: 20, confidence: 1, rationale: "test" },
+  });
+  await app.request("/internal/snapshot", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ snapshot: fresh, mandate, latestDecision: decision }),
+  });
+}
+const required = (r: Response) =>
+  JSON.parse(Buffer.from(r.headers.get("payment-required")!, "base64").toString()) as {
+    accepts: Array<{ network: string; asset: string; amount: string; payTo: string; extra?: Record<string, unknown> }>;
+    resource: unknown;
+    extensions?: Record<string, { info: { required: boolean } }>;
+  };
+const sign = (accepted: unknown, resource: unknown, extensions?: Record<string, unknown>) =>
+  Buffer.from(JSON.stringify({ x402Version: 2, accepted, resource, payload: { transaction: "AA==" }, ...(extensions ? { extensions } : {}) })).toString("base64");
+
+test("native HBAR is offered at the same USD price, converted at the pool mid and rounded up to the tinybar", async () => {
+  const { app } = makeApp();
+  await warm(app);
+  const req = required(await app.request("/x402/toxicity-quote"));
+  const [usdc, hbar] = req.accepts;
+  assert.equal(usdc.asset, "0.0.456858");
+  assert.equal(hbar.asset, "0.0.0");
+  assert.equal(hbar.payTo, "0.0.100000");
+  const usd = Number(usdc.amount) / 1e6;
+  assert.equal(Number(hbar.amount), Math.ceil((usd / snapshot.saucerSwapPrice) * 1e8));
+  assert.equal(hbar.extra?.symbol, "HBAR");
+  assert.equal(hbar.extra?.feePayer, "0.0.555555", "facilitator fee payer merged into the HBAR option too");
+  assert.equal(req.extensions?.["payment-identifier"]?.info.required, false, "402 advertises retry-safety");
+
+  const exec = required(
+    await app.request("/x402/protected-execute", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ side: "SELL_HBAR", amountIn: 10, maxSlippageBps: 50 }) })
+  );
+  assert.deepEqual(exec.accepts.map((a) => a.asset), ["0.0.456858"], "the refunded clearance stays USDC-only");
+  const off = makeApp({ acceptHbar: false });
+  assert.deepEqual(required(await off.app.request("/x402/toxicity-quote")).accepts.map((a) => a.asset), ["0.0.456858"]);
+});
+
+test("a retry with the same Idempotency-Key replays the paid reply and never settles twice", async () => {
+  let settles = 0;
+  const counting: FacilitatorClient = {
+    ...mockFacilitator,
+    settle: async () => {
+      settles += 1;
+      return { success: true, transaction: `0.0.100000@1796412000.${settles}`, network: "hedera:mainnet", payer: "0.0.888888" };
+    },
+  };
+  const { app, state } = makeApp({ facilitatorClient: counting });
+  await warm(app);
+  const req = required(await app.request("/x402/toxicity-quote"));
+  const key = "retry-test-key-0001";
+
+  const first = await app.request("/x402/toxicity-quote", { headers: { "payment-signature": sign(req.accepts[0], req.resource), "idempotency-key": key } });
+  assert.equal(first.status, 200, await first.clone().text());
+  assert.equal(settles, 1);
+  const firstBody = await first.text();
+  const receipt = first.headers.get("payment-response");
+
+  // Same key, fresh payment: the paid answer comes back, nothing is settled.
+  const retry = await app.request("/x402/toxicity-quote", { headers: { "payment-signature": sign(req.accepts[0], req.resource), "idempotency-key": key } });
+  assert.equal(retry.status, 200);
+  assert.equal(settles, 1, "no second settlement");
+  assert.equal(await retry.text(), firstBody, "identical reply");
+  assert.equal(retry.headers.get("x-parity-idempotent-replay"), "true");
+  assert.equal(retry.headers.get("payment-response"), receipt, "original receipt returned");
+  assert.equal(retry.headers.get("x-parity-id-key"), null, "internal marker not exposed");
+
+  // Same key without any payment also replays (the key alone identifies the paid request).
+  const bare = await app.request("/x402/toxicity-quote", { headers: { "idempotency-key": key } });
+  assert.equal(bare.status, 200);
+  assert.equal(settles, 1);
+
+  // The same key on a different request is refused, with the original receipt, before payment.
+  const other = await app.request("/x402/toxicity-quote?pair=HBAR-USDC", { headers: { "payment-signature": sign(req.accepts[0], req.resource), "idempotency-key": key } });
+  assert.equal(other.status, 422);
+  assert.equal(((await other.json()) as { originalPaymentTx: string }).originalPaymentTx, "0.0.100000@1796412000.1");
+  assert.equal(settles, 1);
+
+  // A weak key is refused before anything is asked for or settled.
+  const weak = await app.request("/x402/toxicity-quote", { headers: { "payment-signature": sign(req.accepts[0], req.resource), "idempotency-key": "short" } });
+  assert.equal(weak.status, 400);
+  assert.equal(settles, 1);
+
+  // The payment-identifier extension inside the signed payment works the same as the header.
+  const ext = { "payment-identifier": { info: { required: false, id: "ext-payment-id-0001" } } };
+  const a = await app.request("/x402/toxicity-quote", { headers: { "payment-signature": sign(req.accepts[0], req.resource, ext) } });
+  assert.equal(a.status, 200);
+  const b = await app.request("/x402/toxicity-quote", { headers: { "payment-signature": sign(req.accepts[0], req.resource, ext) } });
+  assert.equal(b.headers.get("x-parity-idempotent-replay"), "true");
+  assert.equal(settles, 2, "one settlement per payment id");
+
+  // Revenue is booked once per settlement.
+  assert.equal(state.ledger.filter((e) => e.kind === "REVENUE").length, 2);
 });

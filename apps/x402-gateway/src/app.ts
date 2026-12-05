@@ -8,7 +8,17 @@ import {
   type RoutesConfig,
 } from "@x402/core/server";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
+import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { paymentMiddleware } from "@x402/hono";
+import {
+  PAYMENT_IDENTIFIER,
+  PAYMENT_ID_MAX_LENGTH,
+  PAYMENT_ID_MIN_LENGTH,
+  PAYMENT_ID_PATTERN,
+  declarePaymentIdentifierExtension,
+  extractPaymentIdentifier,
+  paymentIdentifierResourceServerExtension,
+} from "@x402/extensions/payment-identifier";
 import type { Network } from "@x402/core/types";
 import { z } from "zod";
 import {
@@ -55,6 +65,8 @@ import {
 } from "./state.js";
 
 export interface GatewayOptions {
+  /** Offer native HBAR (asset 0.0.0) on Hedera next to USDC, priced from the live pool. Default on (X402_ACCEPT_HBAR=false to disable). */
+  acceptHbar?: boolean;
   network?: Network;
   operatorAccountId?: string;
   facilitatorUrl?: string;
@@ -79,6 +91,14 @@ export interface GatewayOptions {
   gasFlushIntervalMs?: number;
   /** A toxicity quote older than this is not sold (the buyer is not charged). */
   quoteMaxAgeMs?: number;
+  /**
+   * Optional second payment rail for EVM-only agent wallets: x402 "exact" in USDC on an EVM network
+   * (default Base, eip155:8453) through an EVM facilitator (default PayAI). Off unless evmPayTo is set.
+   */
+  evmPayTo?: string;
+  evmNetwork?: Network;
+  evmFacilitatorUrl?: string;
+  evmFacilitatorClient?: FacilitatorClient;
 }
 
 /** Snapshot inputs a toxicity quote is computed from; desk-internal ones (inventory, range) are not sold. */
@@ -152,13 +172,22 @@ export function createGatewayApp(options: GatewayOptions = {}): {
   };
   const internalSecret = options.internalSecret ?? process.env.INTERNAL_SYNC_SECRET;
   const baseQuoteFeeUsd = options.baseQuoteFeeUsd ?? Number(process.env.X402_BASE_PRICE_USD ?? 0.01);
+  // EVM addresses compare case-insensitively.
+  const accountKey = (a: string) => (a.startsWith("0x") ? a.toLowerCase() : a);
   const builderAccounts = new Set(
     [
       operatorAccountId,
       ...(options.builderAccountIds ??
         (process.env.BUILDER_ACCOUNT_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean)),
-    ].filter(Boolean)
+    ]
+      .filter(Boolean)
+      .map(accountKey)
   );
+  const evmPayTo = (options.evmPayTo ?? process.env.X402_EVM_PAY_TO ?? "").trim() || null;
+  const acceptHbar = options.acceptHbar ?? process.env.X402_ACCEPT_HBAR !== "false";
+  if (evmPayTo && !/^0x[0-9a-fA-F]{40}$/.test(evmPayTo)) throw new Error("X402_EVM_PAY_TO must be a 0x address");
+  const evmNetwork = (options.evmNetwork ?? process.env.X402_EVM_NETWORK ?? "eip155:8453") as Network;
+  const evmFacilitatorUrl = options.evmFacilitatorUrl ?? process.env.X402_EVM_FACILITATOR_URL ?? "https://facilitator.payai.network";
   const clearanceTtlMs = options.clearanceTtlMs ?? Number(process.env.CLEARANCE_TTL_MS ?? 120_000);
   const maxClearanceNotionalUsd =
     options.maxClearanceNotionalUsd ?? Number(process.env.CLEARANCE_MAX_NOTIONAL_USD ?? 1_000);
@@ -249,12 +278,20 @@ export function createGatewayApp(options: GatewayOptions = {}): {
         : {}),
     });
 
-  const resourceServer = new x402ResourceServer(facilitator).register(network, new ExactHederaScheme());
+  // Each network settles through the facilitator that supports it: Blocky402 for Hedera, an EVM facilitator for Base.
+  const evmFacilitator = evmPayTo ? options.evmFacilitatorClient ?? new HTTPFacilitatorClient({ url: evmFacilitatorUrl }) : null;
+  const resourceServer = new x402ResourceServer(evmFacilitator ? [facilitator, evmFacilitator] : facilitator).register(
+    network,
+    new ExactHederaScheme()
+  );
+  if (evmPayTo) resourceServer.register(evmNetwork, new ExactEvmScheme());
+  resourceServer.registerExtension(paymentIdentifierResourceServerExtension);
 
   resourceServer.onAfterSettle(async (ctx) => {
     if (!ctx.result.success) return;
     const payer = ctx.result.payer ?? "unknown";
-    const isBuilderWallet = builderAccounts.has(payer);
+    const isBuilderWallet = builderAccounts.has(accountKey(payer));
+    const paidOn = String(ctx.requirements.network ?? network);
     const asset = String(ctx.requirements.asset ?? preset.x402UsdcTokenId);
     const amountAtomic = String(ctx.requirements.amount ?? "0");
     const rawAmount = Number(amountAtomic);
@@ -278,7 +315,7 @@ export function createGatewayApp(options: GatewayOptions = {}): {
       txRef: ctx.result.transaction,
       isBuilderWallet,
       onChain: true,
-      note: `${route}${quoteId ? ` ${quoteId}` : ""}${isBuilderWallet ? " (builder wallet, excluded)" : ""}`,
+      note: `${route}${quoteId ? ` ${quoteId}` : ""}${paidOn !== network ? ` via ${paidOn}` : ""}${isBuilderWallet ? " (builder wallet, excluded)" : ""}`,
     };
     pushLedger(entry);
 
@@ -312,27 +349,60 @@ export function createGatewayApp(options: GatewayOptions = {}): {
   const priceOf = (key: keyof GatewayState["pricing"]["pricesUsd"]) => () =>
     `$${state.pricing.pricesUsd[key].toFixed(4)}`;
 
+  const hederaOption = (key: keyof GatewayState["pricing"]["pricesUsd"]) => ({
+    scheme: "exact", payTo: operatorAccountId, price: priceOf(key), network, extra: assetMeta,
+  });
+  /** The same USD price in native HBAR, converted at the desk's latest SaucerSwap mid and rounded up to the tinybar. */
+  const hbarPriceUsd = () => (state.snapshot.saucerSwapPrice > 0 ? state.snapshot.saucerSwapPrice : 0);
+  const tinybarFor = (usd: number) => {
+    const px = hbarPriceUsd();
+    // During bootstrap there is no price yet; every paid route answers 503 then, which cancels settlement.
+    return px > 0 ? Math.ceil((usd / px) * 1e8) : Math.ceil(usd * 1e10);
+  };
+  const hbarOption = (key: keyof GatewayState["pricing"]["pricesUsd"]) => ({
+    scheme: "exact",
+    payTo: operatorAccountId,
+    network,
+    price: () => ({
+      asset: "0.0.0",
+      amount: String(tinybarFor(state.pricing.pricesUsd[key])),
+      extra: { name: "HBAR", symbol: "HBAR", decimals: 8, usdPrice: state.pricing.pricesUsd[key], hbarUsd: hbarPriceUsd(), priceSource: "SaucerSwap V2 HBAR/USDC mid" },
+    }),
+  });
+  // Hedera USDC first, then native HBAR for agents that hold no USDC, then USDC on Base for EVM wallets.
+  // protected-execute stays USDC on Hedera only: its guarantee is refunded in the asset it was paid in, on Hedera.
+  const accepts = (key: keyof GatewayState["pricing"]["pricesUsd"]) => [
+    hederaOption(key),
+    ...(acceptHbar ? [hbarOption(key)] : []),
+    ...(evmPayTo ? [{ scheme: "exact", payTo: evmPayTo, price: priceOf(key), network: evmNetwork }] : []),
+  ];
+  // Retry-safe: a buyer that repeats a paid request with the same payment id gets the paid answer back, not a new charge.
+  const retrySafe = { [PAYMENT_IDENTIFIER]: declarePaymentIdentifierExtension(false) };
+
   const routes: RoutesConfig = {
     "GET /x402/toxicity-quote": {
-      accepts: { scheme: "exact", payTo: operatorAccountId, price: priceOf("toxicity-quote"), network, extra: assetMeta },
+      accepts: accepts("toxicity-quote"),
+      extensions: retrySafe,
       description:
         "Live SaucerSwap V2 LVR toxicity score, safe slippage, split count and dynamic fee for HBAR/USDC, with its age, validity window and the HCS anchor of the decision proof.",
       mimeType: "application/json",
     },
     "POST /x402/rebalance-plan": {
-      accepts: { scheme: "exact", payTo: operatorAccountId, price: priceOf("rebalance-plan"), network, extra: assetMeta },
+      accepts: accepts("rebalance-plan"),
+      extensions: retrySafe,
       description: "EV-optimal concentrated-liquidity range (Milionis LVR model), delta-hedge sizing and expected 24h net EV.",
       mimeType: "application/json",
     },
     "POST /x402/protected-execute": {
-      accepts: { scheme: "exact", payTo: operatorAccountId, price: priceOf("protected-execute"), network, extra: assetMeta },
+      accepts: hederaOption("protected-execute"),
+      extensions: retrySafe,
       description: "Pre-trade clearance for an HBAR/USDC SaucerSwap swap with a slippage guarantee refunded on-chain if breached.",
       mimeType: "application/json",
     },
   };
 
   const app = new Hono();
-  app.use("*", cors({ origin: "*", exposeHeaders: ["payment-required", "payment-response", "x-parity-quote-id", "x-parity-clearance-id"] }));
+  app.use("*", cors({ origin: "*", exposeHeaders: ["payment-required", "payment-response", "x-parity-quote-id", "x-parity-quote-valid-until", "x-parity-clearance-id", "x-parity-idempotent-replay", "idempotency-key"] }));
 
   const guaranteeStats = () => {
     const c = state.clearances;
@@ -382,7 +452,18 @@ export function createGatewayApp(options: GatewayOptions = {}): {
       network,
       asset: preset.x402UsdcTokenId,
       assetMeta,
+      // Every way to pay: Hedera USDC on every route, native HBAR and USDC on an EVM network where enabled.
+      rails: [
+        { network, asset: preset.x402UsdcTokenId, payTo: operatorAccountId, facilitatorUrl, routes: ["toxicity-quote", "rebalance-plan", "protected-execute"] },
+        ...(acceptHbar ? [{ network, asset: "0.0.0", symbol: "HBAR", payTo: operatorAccountId, facilitatorUrl, pricedAt: "SaucerSwap V2 HBAR/USDC mid, rounded up to the tinybar", routes: ["toxicity-quote", "rebalance-plan"] }] : []),
+        ...(evmPayTo ? [{ network: evmNetwork, asset: "USDC", payTo: evmPayTo, facilitatorUrl: evmFacilitatorUrl, routes: ["toxicity-quote", "rebalance-plan"] }] : []),
+      ],
       verifyUrl: "/verify/decision/{decisionProofHash}",
+      retries: {
+        safe: true,
+        how: "Send the same Idempotency-Key header (or x402 payment-identifier id), 16-128 chars of [A-Za-z0-9_-], with the same request. A retry returns the paid reply and its original PAYMENT-RESPONSE with x-parity-idempotent-replay: true, and nothing is settled again. The same key on a different request gets 422. Replies are kept 24h.",
+        extension: PAYMENT_IDENTIFIER,
+      },
       endpoints: [
         { method: "GET", path: "/x402/toxicity-quote", priceUsd: state.pricing.pricesUsd["toxicity-quote"], description: "LVR toxicity score (0-100), regime, safe slippage, split count, freshness and proof anchor.", responseHeaders: ["payment-response", "x-parity-quote-id"] },
         { method: "POST", path: "/x402/rebalance-plan", priceUsd: state.pricing.pricesUsd["rebalance-plan"], description: "EV-optimal CLMM range + delta-hedge plan.", responseHeaders: ["payment-response"] },
@@ -503,6 +584,20 @@ export function createGatewayApp(options: GatewayOptions = {}): {
         mirrorUrl: topics.track ? `${preset.mirrorNodeUrl}/api/v1/topics/${topics.track}/messages?order=desc&limit=100` : null,
       },
     };
+  };
+
+  /** Compares the numbers sold in a quote with the `sold` block the decision proof hashed (and HCS anchored). */
+  const SOLD_KEYS = ["regime", "recommendedDynamicFeeBps", "maxSafeSlippageBps", "recommendedSplitCount", "recommendedTickHalfWidth"] as const;
+  const soldParamsCheck = (quote: ReturnType<typeof scorePoolToxicity>, proofPayload: string | undefined) => {
+    let committed: Record<string, unknown> | undefined;
+    try {
+      committed = proofPayload ? (JSON.parse(proofPayload) as { sold?: Record<string, unknown> }).sold : undefined;
+    } catch {
+      committed = undefined;
+    }
+    if (!committed) return { committed: false, matches: null, fields: SOLD_KEYS };
+    const mismatched = SOLD_KEYS.filter((k) => committed![k] !== quote[k]);
+    return { committed: true, matches: mismatched.length === 0, fields: SOLD_KEYS, mismatched };
   };
 
   app.get("/verify/decision", (c) => c.json(verificationFor(state.latestDecision.decisionProofHash)));
@@ -659,6 +754,110 @@ export function createGatewayApp(options: GatewayOptions = {}): {
     });
   });
 
+  /**
+   * Idempotent retries. The payment id comes from the Idempotency-Key header or from the x402 payment-identifier
+   * extension inside the signed payment. A paid reply is stored under (method, path, query, id, body); a retry of the
+   * same request gets that reply and its original PAYMENT-RESPONSE receipt back before any payment is asked for or
+   * settled. Reusing an id for a different request is refused with 422 and the original receipt. Nothing is charged
+   * on any of these paths.
+   */
+  const REPLY_TTL_MS = 24 * 60 * 60 * 1000;
+  const MAX_REPLIES = 2_000;
+  const inFlight = new Set<string>();
+  const paymentIdOf = (header: (name: string) => string | undefined): string | null => {
+    const explicit = header("idempotency-key") ?? header("x-idempotency-key");
+    if (explicit !== undefined) return explicit.trim();
+    const signed = header("payment-signature") ?? header("x-payment");
+    if (!signed) return null;
+    try {
+      return extractPaymentIdentifier(JSON.parse(Buffer.from(signed, "base64").toString("utf8")), false);
+    } catch {
+      return null;
+    }
+  };
+  const receiptTx = (paymentResponse: string | undefined) => {
+    if (!paymentResponse) return null;
+    try {
+      return (JSON.parse(Buffer.from(paymentResponse, "base64").toString("utf8")) as { transaction?: string }).transaction ?? null;
+    } catch {
+      return null;
+    }
+  };
+  // The quote id changes only when the desk rescores. It rides on the free 402, so a buyer holding
+  // that id already has this data and need not pay again.
+  const currentQuoteId = () =>
+    `q_${sha256(`${state.snapshot.poolId}|${state.snapshot.timestampMs}|${state.latestDecision.decisionProofHash}`).slice(0, 16)}`;
+  app.use("/x402/toxicity-quote", async (c, next) => {
+    await next();
+    if (c.res.status === 402 && !state.bootstrap) {
+      c.res.headers.set("x-parity-quote-id", currentQuoteId());
+      c.res.headers.set("x-parity-quote-valid-until", String(state.snapshot.timestampMs + quoteMaxAgeMs));
+    }
+  });
+  app.use("/x402/*", async (c, next) => {
+    const id = paymentIdOf((n) => c.req.header(n));
+    if (id === null) return next();
+    if (id.length < PAYMENT_ID_MIN_LENGTH || id.length > PAYMENT_ID_MAX_LENGTH || !PAYMENT_ID_PATTERN.test(id)) {
+      return c.json(
+        { error: `Idempotency-Key must be ${PAYMENT_ID_MIN_LENGTH}-${PAYMENT_ID_MAX_LENGTH} characters of A-Z, a-z, 0-9, _ or -. You were not charged.` },
+        400
+      );
+    }
+    const url = new URL(c.req.url);
+    const body = c.req.method === "GET" || c.req.method === "HEAD" ? "" : await c.req.raw.clone().text();
+    const key = sha256(`${c.req.method}|${url.pathname}|${url.search}|${id}|${body}`);
+    const idKey = sha256(`${url.pathname}|${id}`);
+    const now = Date.now();
+    state.paidReplies = state.paidReplies.filter((r) => now - r.storedAtMs < REPLY_TTL_MS).slice(-MAX_REPLIES);
+
+    const hit = state.paidReplies.find((r) => r.key === key);
+    if (hit) {
+      const { "x-parity-id-key": _internal, ...replayHeaders } = hit.headers;
+      return new Response(hit.body, {
+        status: hit.status,
+        headers: { ...replayHeaders, "content-type": hit.contentType, "x-parity-idempotent-replay": "true", "idempotency-key": id },
+      });
+    }
+    const conflict = state.paidReplies.find((r) => r.headers["x-parity-id-key"] === idKey);
+    if (conflict) {
+      return c.json(
+        {
+          error: "This Idempotency-Key was already used for a different request to this route. You were not charged; use a new key.",
+          originalPaymentTx: receiptTx(conflict.headers["payment-response"]),
+          originalStoredAtMs: conflict.storedAtMs,
+        },
+        422
+      );
+    }
+    if (inFlight.has(key)) {
+      return c.json({ error: "A request with this Idempotency-Key is still being processed. You were not charged; retry in a moment." }, 409);
+    }
+    inFlight.add(key);
+    try {
+      await next();
+    } finally {
+      inFlight.delete(key);
+    }
+    const paymentResponse = c.res.headers.get("payment-response") ?? undefined;
+    if (c.res.status < 400 && paymentResponse) {
+      const headers: Record<string, string> = { "payment-response": paymentResponse, "x-parity-id-key": idKey };
+      for (const h of ["x-parity-quote-id", "x-parity-clearance-id", "x-parity-route"]) {
+        const v = c.res.headers.get(h);
+        if (v) headers[h] = v;
+      }
+      state.paidReplies.push({
+        key,
+        route: url.pathname,
+        status: c.res.status,
+        contentType: c.res.headers.get("content-type") ?? "application/json",
+        body: await c.res.clone().text(),
+        headers,
+        storedAtMs: Date.now(),
+      });
+      store.scheduleSave(state);
+    }
+  });
+
   app.use(
     "/x402/*",
     paymentMiddleware(
@@ -704,7 +903,7 @@ export function createGatewayApp(options: GatewayOptions = {}): {
     }
     const quote = scorePoolToxicity(snapshot);
     const decision = state.latestDecision;
-    const quoteId = `q_${sha256(`${snapshot.poolId}|${snapshot.timestampMs}|${decision.decisionProofHash}`).slice(0, 16)}`;
+    const quoteId = currentQuoteId();
     const provenance = Object.fromEntries(
       Object.entries(snapshot.provenance ?? {})
         .filter(([k]) => k in QUOTE_INPUTS)
@@ -733,7 +932,7 @@ export function createGatewayApp(options: GatewayOptions = {}): {
       trackRecord: state.trackRecord,
       pricing: state.pricing,
       decisionProofHash: decision.decisionProofHash,
-      verification: verificationFor(decision.decisionProofHash),
+      verification: { ...verificationFor(decision.decisionProofHash), soldParams: soldParamsCheck(quote, decision.proofPayload) },
     });
   });
 

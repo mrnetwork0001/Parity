@@ -67,12 +67,25 @@ export interface GatewayState {
   hook: HookStatus | null;
   /** Recent decision proofs, newest last, so a quote's proof stays verifiable after the next cycle. */
   decisionProofs: DecisionProofRecord[];
+  /** Settled replies keyed by idempotency key + request, so a retry gets the paid answer instead of a second charge. */
+  paidReplies: PaidReply[];
+}
+
+export interface PaidReply {
+  /** sha256 of method, path, query, payment id and body. */
+  key: string;
+  route: string;
+  status: number;
+  contentType: string;
+  body: string;
+  headers: Record<string, string>;
+  storedAtMs: number;
 }
 
 /** Fields persisted across restarts (the ledger and the track record are the business's books). */
 type PersistedState = Pick<
   GatewayState,
-  "ledger" | "predictions" | "scores" | "clearances" | "executions" | "decisionProofs"
+  "ledger" | "predictions" | "scores" | "clearances" | "executions" | "decisionProofs" | "paidReplies"
 >;
 
 const MAX_ITEMS = 5_000;
@@ -160,6 +173,7 @@ export function createInitialState(operatorAccountId: string, baseQuoteFeeUsd = 
     executions: [],
     hook: null,
     decisionProofs: [],
+    paidReplies: [],
   };
 }
 
@@ -206,6 +220,7 @@ export class StateStore {
       state.clearances = data.clearances ?? [];
       state.executions = data.executions ?? [];
       state.decisionProofs = data.decisionProofs ?? [];
+      state.paidReplies = data.paidReplies ?? [];
     } catch (err) {
       console.error(`[x402-gateway] could not load ${this.path}:`, err);
     }
@@ -229,6 +244,7 @@ export class StateStore {
       clearances: state.clearances,
       executions: state.executions,
       decisionProofs: state.decisionProofs,
+      paidReplies: state.paidReplies,
     };
     mkdirSync(dirname(this.path), { recursive: true });
     const tmp = `${this.path}.tmp`;
