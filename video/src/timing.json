@@ -1,6 +1,6 @@
 {
  "fps": 30,
- "totalFrames": 5205,
+ "totalFrames": 5376,
  "bpm": 122,
  "beats": [
   3,
@@ -355,7 +355,19 @@
   5152,
   5167,
   5181,
-  5196
+  5196,
+  5211,
+  5226,
+  5240,
+  5255,
+  5270,
+  5285,
+  5299,
+  5314,
+  5329,
+  5344,
+  5358,
+  5373
  ],
  "music": {
   "file": "audio/music.mp3",
@@ -365,239 +377,244 @@
   {
    "id": "problem",
    "from": 0,
-   "durationInFrames": 641,
+   "durationInFrames": 643,
    "lines": [
     {
      "voice": "narrator",
-     "text": "Liquidity providers lose money whenever a pool's price goes stale. On December fifth, HBAR sat at four point four seven cents on SaucerSwap, and four point five four everywhere else. Fast traders take that gap. Now AI agents trade it too, with nothing checking first.",
+     "text": "Liquidity providers lose money whenever a pool's price goes stale. On fifth of December, HBAR sat at four point four seven cents on SaucerSwap, and four point five four everywhere else. Fast traders take that gap. Now AI agents trade it too, with nothing checking first.",
      "file": "audio/vo/problem_0.mp3",
-     "startFrame": 12,
-     "durationFrames": 605,
+     "startFrame": 8,
+     "durationFrames": 622,
      "words": [
       {
        "word": "Liquidity",
        "start": 12,
-       "end": 30
+       "end": 25
       },
       {
        "word": "providers",
-       "start": 32,
-       "end": 52
+       "start": 28,
+       "end": 45
       },
       {
        "word": "lose",
-       "start": 56,
-       "end": 64
+       "start": 48,
+       "end": 54
       },
       {
        "word": "money",
-       "start": 66,
-       "end": 75
+       "start": 55,
+       "end": 66
       },
       {
        "word": "whenever",
-       "start": 79,
-       "end": 94
+       "start": 72,
+       "end": 83
       },
       {
        "word": "a",
-       "start": 95,
-       "end": 96
+       "start": 85,
+       "end": 88
       },
       {
        "word": "pool's",
-       "start": 98,
-       "end": 107
+       "start": 91,
+       "end": 100
       },
       {
        "word": "price",
-       "start": 110,
-       "end": 120
+       "start": 102,
+       "end": 116
       },
       {
        "word": "goes",
-       "start": 122,
+       "start": 119,
        "end": 129
       },
       {
        "word": "stale.",
        "start": 130,
-       "end": 146
+       "end": 138
       },
       {
        "word": "On",
-       "start": 154,
-       "end": 159
+       "start": 150,
+       "end": 156
       },
       {
-       "word": "December",
-       "start": 161,
-       "end": 174
+       "word": "fifth",
+       "start": 159,
+       "end": 165
       },
       {
-       "word": "fifth,",
-       "start": 176,
-       "end": 191
+       "word": "of",
+       "start": 167,
+       "end": 170
+      },
+      {
+       "word": "December,",
+       "start": 171,
+       "end": 186
       },
       {
        "word": "HBAR",
        "start": 196,
-       "end": 214
+       "end": 211
       },
       {
        "word": "sat",
-       "start": 219,
-       "end": 228
+       "start": 213,
+       "end": 219
       },
       {
        "word": "at",
-       "start": 230,
-       "end": 235
+       "start": 221,
+       "end": 226
       },
       {
        "word": "four",
-       "start": 238,
-       "end": 244
+       "start": 229,
+       "end": 236
       },
       {
        "word": "point",
-       "start": 246,
-       "end": 255
+       "start": 240,
+       "end": 250
       },
       {
        "word": "four",
-       "start": 257,
-       "end": 264
+       "start": 252,
+       "end": 257
       },
       {
        "word": "seven",
-       "start": 266,
-       "end": 274
+       "start": 260,
+       "end": 269
       },
       {
        "word": "cents",
-       "start": 276,
-       "end": 290
+       "start": 271,
+       "end": 283
       },
       {
        "word": "on",
-       "start": 293,
-       "end": 297
+       "start": 289,
+       "end": 294
       },
       {
        "word": "SaucerSwap,",
-       "start": 300,
-       "end": 328
+       "start": 297,
+       "end": 316
       },
       {
        "word": "and",
-       "start": 333,
-       "end": 338
+       "start": 328,
+       "end": 333
       },
       {
        "word": "four",
-       "start": 340,
-       "end": 347
+       "start": 337,
+       "end": 344
       },
       {
        "word": "point",
        "start": 349,
-       "end": 357
+       "end": 359
       },
       {
        "word": "five",
-       "start": 359,
-       "end": 368
+       "start": 362,
+       "end": 372
       },
       {
        "word": "four",
-       "start": 370,
-       "end": 380
+       "start": 375,
+       "end": 382
       },
       {
        "word": "everywhere",
-       "start": 384,
-       "end": 400
+       "start": 391,
+       "end": 403
       },
       {
        "word": "else.",
-       "start": 401,
-       "end": 419
+       "start": 405,
+       "end": 413
       },
       {
        "word": "Fast",
-       "start": 425,
-       "end": 434
+       "start": 426,
+       "end": 432
       },
       {
        "word": "traders",
-       "start": 435,
-       "end": 451
+       "start": 433,
+       "end": 448
       },
       {
        "word": "take",
-       "start": 453,
-       "end": 460
+       "start": 451,
+       "end": 457
       },
       {
        "word": "that",
-       "start": 461,
-       "end": 466
+       "start": 459,
+       "end": 464
       },
       {
        "word": "gap.",
        "start": 468,
-       "end": 483
+       "end": 475
       },
       {
        "word": "Now",
-       "start": 494,
-       "end": 499
+       "start": 484,
+       "end": 492
       },
       {
        "word": "AI",
-       "start": 502,
-       "end": 511
+       "start": 501,
+       "end": 507
       },
       {
        "word": "agents",
-       "start": 513,
-       "end": 527
+       "start": 508,
+       "end": 522
       },
       {
        "word": "trade",
-       "start": 530,
-       "end": 538
+       "start": 528,
+       "end": 535
       },
       {
        "word": "it",
-       "start": 539,
-       "end": 541
+       "start": 537,
+       "end": 543
       },
       {
        "word": "too,",
-       "start": 543,
-       "end": 557
+       "start": 545,
+       "end": 551
       },
       {
        "word": "with",
-       "start": 559,
-       "end": 565
+       "start": 570,
+       "end": 578
       },
       {
        "word": "nothing",
-       "start": 567,
-       "end": 577
+       "start": 584,
+       "end": 594
       },
       {
        "word": "checking",
-       "start": 579,
-       "end": 590
+       "start": 597,
+       "end": 606
       },
       {
        "word": "first.",
-       "start": 592,
-       "end": 617
+       "start": 609,
+       "end": 619
       }
      ]
     }
@@ -605,24 +622,24 @@
   },
   {
    "id": "hedera",
-   "from": 641,
-   "durationInFrames": 514,
+   "from": 643,
+   "durationInFrames": 474,
    "lines": [
     {
      "voice": "narrator",
      "text": "Hedera is where that check belongs. Fees are a fixed fraction of a cent, so every decision goes on chain. The Consensus Service timestamps each one in seconds. And USDC is native, so agents pay per call.",
      "file": "audio/vo/hedera_0.mp3",
-     "startFrame": 653,
-     "durationFrames": 487,
+     "startFrame": 651,
+     "durationFrames": 466,
      "words": [
       {
        "word": "Hedera",
-       "start": 653,
-       "end": 669
+       "start": 654,
+       "end": 667
       },
       {
        "word": "is",
-       "start": 671,
+       "start": 670,
        "end": 674
       },
       {
@@ -632,173 +649,173 @@
       },
       {
        "word": "that",
-       "start": 684,
+       "start": 683,
        "end": 688
       },
       {
        "word": "check",
-       "start": 690,
-       "end": 699
+       "start": 692,
+       "end": 702
       },
       {
        "word": "belongs.",
-       "start": 701,
-       "end": 727
+       "start": 704,
+       "end": 721
       },
       {
        "word": "Fees",
-       "start": 736,
-       "end": 749
+       "start": 734,
+       "end": 745
       },
       {
        "word": "are",
-       "start": 754,
-       "end": 759
+       "start": 746,
+       "end": 750
       },
       {
        "word": "a",
-       "start": 760,
-       "end": 761
+       "start": 753,
+       "end": 755
       },
       {
        "word": "fixed",
-       "start": 763,
-       "end": 772
+       "start": 758,
+       "end": 767
       },
       {
        "word": "fraction",
-       "start": 774,
-       "end": 786
+       "start": 770,
+       "end": 782
       },
       {
        "word": "of",
-       "start": 787,
-       "end": 790
+       "start": 784,
+       "end": 787
       },
       {
        "word": "a",
-       "start": 791,
-       "end": 792
+       "start": 788,
+       "end": 790
       },
       {
        "word": "cent,",
-       "start": 794,
-       "end": 812
+       "start": 792,
+       "end": 801
       },
       {
        "word": "so",
-       "start": 817,
-       "end": 822
+       "start": 816,
+       "end": 821
       },
       {
        "word": "every",
        "start": 824,
-       "end": 832
+       "end": 830
       },
       {
        "word": "decision",
-       "start": 834,
-       "end": 849
+       "start": 832,
+       "end": 847
       },
       {
        "word": "goes",
-       "start": 852,
-       "end": 858
+       "start": 851,
+       "end": 859
       },
       {
        "word": "on",
-       "start": 860,
-       "end": 862
+       "start": 861,
+       "end": 865
       },
       {
        "word": "chain.",
-       "start": 864,
-       "end": 880
+       "start": 867,
+       "end": 875
       },
       {
        "word": "The",
-       "start": 889,
-       "end": 893
+       "start": 894,
+       "end": 896
       },
       {
        "word": "Consensus",
-       "start": 895,
+       "start": 898,
        "end": 914
       },
       {
        "word": "Service",
-       "start": 915,
-       "end": 930
+       "start": 917,
+       "end": 928
       },
       {
        "word": "timestamps",
-       "start": 931,
-       "end": 953
+       "start": 930,
+       "end": 950
       },
       {
        "word": "each",
-       "start": 955,
-       "end": 961
+       "start": 957,
+       "end": 964
       },
       {
        "word": "one",
-       "start": 963,
-       "end": 970
+       "start": 967,
+       "end": 974
       },
       {
        "word": "in",
-       "start": 972,
-       "end": 976
+       "start": 976,
+       "end": 980
       },
       {
        "word": "seconds.",
-       "start": 978,
-       "end": 999
+       "start": 982,
+       "end": 996
       },
       {
        "word": "And",
-       "start": 1001,
-       "end": 1007
+       "start": 1008,
+       "end": 1012
       },
       {
        "word": "USDC",
-       "start": 1010,
-       "end": 1041
+       "start": 1015,
+       "end": 1034
       },
       {
        "word": "is",
-       "start": 1048,
-       "end": 1053
+       "start": 1036,
+       "end": 1039
       },
       {
        "word": "native,",
-       "start": 1055,
-       "end": 1072
+       "start": 1041,
+       "end": 1053
       },
       {
        "word": "so",
-       "start": 1076,
-       "end": 1081
+       "start": 1060,
+       "end": 1064
       },
       {
        "word": "agents",
-       "start": 1084,
-       "end": 1099
+       "start": 1072,
+       "end": 1084
       },
       {
        "word": "pay",
-       "start": 1102,
-       "end": 1109
+       "start": 1087,
+       "end": 1094
       },
       {
        "word": "per",
-       "start": 1111,
-       "end": 1116
+       "start": 1097,
+       "end": 1101
       },
       {
        "word": "call.",
-       "start": 1118,
-       "end": 1139
+       "start": 1103,
+       "end": 1109
       }
      ]
     }
@@ -806,75 +823,75 @@
   },
   {
    "id": "turn",
-   "from": 1155,
+   "from": 1117,
    "durationInFrames": 216,
    "lines": [
     {
      "voice": "narrator",
      "text": "Parity is that check. The LP desk that pays its own way.",
      "file": "audio/vo/turn_0.mp3",
-     "startFrame": 1167,
-     "durationFrames": 138,
+     "startFrame": 1125,
+     "durationFrames": 146,
      "words": [
       {
        "word": "Parity",
-       "start": 1167,
-       "end": 1183
+       "start": 1127,
+       "end": 1145
       },
       {
        "word": "is",
-       "start": 1184,
-       "end": 1187
+       "start": 1158,
+       "end": 1162
       },
       {
        "word": "that",
-       "start": 1189,
-       "end": 1194
+       "start": 1163,
+       "end": 1166
       },
       {
        "word": "check.",
-       "start": 1196,
-       "end": 1213
+       "start": 1167,
+       "end": 1175
       },
       {
        "word": "The",
-       "start": 1220,
-       "end": 1224
+       "start": 1187,
+       "end": 1190
       },
       {
        "word": "LP",
-       "start": 1228,
-       "end": 1239
+       "start": 1193,
+       "end": 1202
       },
       {
        "word": "desk",
-       "start": 1244,
-       "end": 1254
+       "start": 1204,
+       "end": 1217
       },
       {
        "word": "that",
-       "start": 1256,
-       "end": 1260
+       "start": 1218,
+       "end": 1225
       },
       {
        "word": "pays",
-       "start": 1262,
-       "end": 1270
+       "start": 1228,
+       "end": 1237
       },
       {
        "word": "its",
-       "start": 1272,
-       "end": 1276
+       "start": 1241,
+       "end": 1247
       },
       {
        "word": "own",
-       "start": 1277,
-       "end": 1282
+       "start": 1249,
+       "end": 1255
       },
       {
        "word": "way.",
-       "start": 1284,
-       "end": 1305
+       "start": 1256,
+       "end": 1263
       }
      ]
     }
@@ -882,165 +899,210 @@
   },
   {
    "id": "how",
-   "from": 1371,
-   "durationInFrames": 432,
+   "from": 1333,
+   "durationInFrames": 536,
    "lines": [
     {
      "voice": "narrator",
-     "text": "Every minute it reads the pool, a Kraken and CoinGecko reference, volatility and order flow. A model proposes. Eight fixed checks decide. Nothing moves until the verdict is on Hedera.",
+     "text": "Every minute it reads the pool, a Kraken and CoinGecko reference, volatility and order flow. A model proposes, and the desk pays 0G Compute for every call. Eight fixed checks decide. Nothing moves until the verdict is on Hedera.",
      "file": "audio/vo/how_0.mp3",
-     "startFrame": 1383,
-     "durationFrames": 392,
+     "startFrame": 1341,
+     "durationFrames": 528,
      "words": [
       {
        "word": "Every",
-       "start": 1383,
-       "end": 1392
+       "start": 1344,
+       "end": 1351
       },
       {
        "word": "minute",
-       "start": 1394,
-       "end": 1405
+       "start": 1353,
+       "end": 1363
       },
       {
        "word": "it",
-       "start": 1407,
-       "end": 1409
+       "start": 1366,
+       "end": 1369
       },
       {
        "word": "reads",
-       "start": 1412,
-       "end": 1419
+       "start": 1373,
+       "end": 1381
       },
       {
        "word": "the",
-       "start": 1420,
-       "end": 1422
+       "start": 1382,
+       "end": 1385
       },
       {
        "word": "pool,",
-       "start": 1424,
-       "end": 1438
+       "start": 1388,
+       "end": 1394
       },
       {
        "word": "a",
-       "start": 1443,
-       "end": 1445
+       "start": 1408,
+       "end": 1411
       },
       {
        "word": "Kraken",
-       "start": 1447,
-       "end": 1460
+       "start": 1412,
+       "end": 1427
       },
       {
        "word": "and",
-       "start": 1462,
-       "end": 1465
+       "start": 1434,
+       "end": 1440
       },
       {
        "word": "CoinGecko",
-       "start": 1467,
-       "end": 1485
+       "start": 1444,
+       "end": 1460
       },
       {
        "word": "reference,",
-       "start": 1486,
-       "end": 1509
+       "start": 1462,
+       "end": 1477
       },
       {
        "word": "volatility",
-       "start": 1511,
-       "end": 1536
+       "start": 1489,
+       "end": 1508
       },
       {
        "word": "and",
-       "start": 1538,
-       "end": 1544
+       "start": 1511,
+       "end": 1515
       },
       {
        "word": "order",
-       "start": 1547,
-       "end": 1557
+       "start": 1517,
+       "end": 1523
       },
       {
        "word": "flow.",
-       "start": 1559,
-       "end": 1576
+       "start": 1526,
+       "end": 1532
       },
       {
        "word": "A",
-       "start": 1579,
-       "end": 1582
+       "start": 1547,
+       "end": 1550
       },
       {
        "word": "model",
-       "start": 1585,
-       "end": 1595
+       "start": 1552,
+       "end": 1561
       },
       {
-       "word": "proposes.",
-       "start": 1597,
-       "end": 1625
+       "word": "proposes,",
+       "start": 1563,
+       "end": 1581
       },
       {
-       "word": "Eight",
-       "start": 1631,
-       "end": 1638
-      },
-      {
-       "word": "fixed",
-       "start": 1641,
-       "end": 1650
-      },
-      {
-       "word": "checks",
-       "start": 1652,
-       "end": 1662
-      },
-      {
-       "word": "decide.",
-       "start": 1663,
-       "end": 1685
-      },
-      {
-       "word": "Nothing",
-       "start": 1691,
-       "end": 1702
-      },
-      {
-       "word": "moves",
-       "start": 1704,
-       "end": 1716
-      },
-      {
-       "word": "until",
-       "start": 1718,
-       "end": 1726
+       "word": "and",
+       "start": 1586,
+       "end": 1589
       },
       {
        "word": "the",
-       "start": 1727,
-       "end": 1730
+       "start": 1590,
+       "end": 1594
+      },
+      {
+       "word": "desk",
+       "start": 1595,
+       "end": 1607
+      },
+      {
+       "word": "pays",
+       "start": 1616,
+       "end": 1627
+      },
+      {
+       "word": "0G",
+       "start": 1634,
+       "end": 1646
+      },
+      {
+       "word": "Compute",
+       "start": 1649,
+       "end": 1662
+      },
+      {
+       "word": "for",
+       "start": 1664,
+       "end": 1667
+      },
+      {
+       "word": "every",
+       "start": 1672,
+       "end": 1678
+      },
+      {
+       "word": "call.",
+       "start": 1681,
+       "end": 1687
+      },
+      {
+       "word": "Eight",
+       "start": 1699,
+       "end": 1706
+      },
+      {
+       "word": "fixed",
+       "start": 1713,
+       "end": 1724
+      },
+      {
+       "word": "checks",
+       "start": 1730,
+       "end": 1742
+      },
+      {
+       "word": "decide.",
+       "start": 1748,
+       "end": 1762
+      },
+      {
+       "word": "Nothing",
+       "start": 1774,
+       "end": 1783
+      },
+      {
+       "word": "moves",
+       "start": 1786,
+       "end": 1795
+      },
+      {
+       "word": "until",
+       "start": 1796,
+       "end": 1807
+      },
+      {
+       "word": "the",
+       "start": 1808,
+       "end": 1811
       },
       {
        "word": "verdict",
-       "start": 1732,
-       "end": 1743
+       "start": 1812,
+       "end": 1822
       },
       {
        "word": "is",
-       "start": 1745,
-       "end": 1747
+       "start": 1828,
+       "end": 1834
       },
       {
        "word": "on",
-       "start": 1748,
-       "end": 1750
+       "start": 1837,
+       "end": 1841
       },
       {
        "word": "Hedera.",
-       "start": 1752,
-       "end": 1775
+       "start": 1849,
+       "end": 1861
       }
      ]
     }
@@ -1048,135 +1110,135 @@
   },
   {
    "id": "veto",
-   "from": 1803,
-   "durationInFrames": 369,
+   "from": 1869,
+   "durationInFrames": 366,
    "lines": [
     {
      "voice": "narrator",
      "text": "At two twenty-five that afternoon, toxicity hit ninety-eight out of a hundred. The model wanted to trade. Two checks said no, and nothing moved.",
      "file": "audio/vo/veto_0.mp3",
-     "startFrame": 1815,
-     "durationFrames": 342,
+     "startFrame": 1877,
+     "durationFrames": 358,
      "words": [
       {
        "word": "At",
-       "start": 1815,
-       "end": 1820
+       "start": 1880,
+       "end": 1885
       },
       {
        "word": "two",
-       "start": 1822,
-       "end": 1828
+       "start": 1889,
+       "end": 1894
       },
       {
        "word": "twenty-five",
-       "start": 1830,
-       "end": 1855
+       "start": 1896,
+       "end": 1915
       },
       {
        "word": "that",
-       "start": 1856,
-       "end": 1862
+       "start": 1919,
+       "end": 1925
       },
       {
        "word": "afternoon,",
-       "start": 1863,
-       "end": 1886
+       "start": 1939,
+       "end": 1956
       },
       {
        "word": "toxicity",
-       "start": 1890,
-       "end": 1913
+       "start": 1970,
+       "end": 1993
       },
       {
        "word": "hit",
-       "start": 1916,
-       "end": 1924
+       "start": 1996,
+       "end": 2004
       },
       {
        "word": "ninety-eight",
-       "start": 1927,
-       "end": 1949
+       "start": 2013,
+       "end": 2033
       },
       {
        "word": "out",
-       "start": 1950,
-       "end": 1955
+       "start": 2037,
+       "end": 2041
       },
       {
        "word": "of",
-       "start": 1957,
-       "end": 1959
+       "start": 2044,
+       "end": 2047
       },
       {
        "word": "a",
-       "start": 1961,
-       "end": 1962
+       "start": 2048,
+       "end": 2050
       },
       {
        "word": "hundred.",
-       "start": 1964,
-       "end": 1985
+       "start": 2052,
+       "end": 2067
       },
       {
        "word": "The",
-       "start": 1991,
-       "end": 1994
+       "start": 2080,
+       "end": 2083
       },
       {
        "word": "model",
-       "start": 1997,
-       "end": 2009
+       "start": 2085,
+       "end": 2093
       },
       {
        "word": "wanted",
-       "start": 2012,
-       "end": 2023
+       "start": 2095,
+       "end": 2117
       },
       {
        "word": "to",
-       "start": 2025,
-       "end": 2028
+       "start": 2118,
+       "end": 2122
       },
       {
        "word": "trade.",
-       "start": 2030,
-       "end": 2052
+       "start": 2123,
+       "end": 2133
       },
       {
        "word": "Two",
-       "start": 2058,
-       "end": 2064
+       "start": 2149,
+       "end": 2153
       },
       {
        "word": "checks",
-       "start": 2066,
-       "end": 2080
+       "start": 2156,
+       "end": 2167
       },
       {
        "word": "said",
-       "start": 2084,
-       "end": 2091
+       "start": 2173,
+       "end": 2180
       },
       {
        "word": "no,",
-       "start": 2094,
-       "end": 2108
+       "start": 2182,
+       "end": 2187
       },
       {
        "word": "and",
-       "start": 2109,
-       "end": 2115
+       "start": 2200,
+       "end": 2203
       },
       {
        "word": "nothing",
-       "start": 2118,
-       "end": 2129
+       "start": 2205,
+       "end": 2215
       },
       {
        "word": "moved.",
-       "start": 2132,
-       "end": 2156
+       "start": 2217,
+       "end": 2227
       }
      ]
     }
@@ -1184,170 +1246,170 @@
   },
   {
    "id": "ens",
-   "from": 2172,
+   "from": 2235,
    "durationInFrames": 462,
    "lines": [
     {
      "voice": "narrator",
      "text": "Its limits live on ENS. A twenty dollar cap, a sixty basis point slippage ceiling, one allowed pool, and a kill switch the owner holds. The agent reads them every cycle.",
      "file": "audio/vo/ens_0.mp3",
-     "startFrame": 2184,
-     "durationFrames": 430,
+     "startFrame": 2243,
+     "durationFrames": 454,
      "words": [
       {
        "word": "Its",
-       "start": 2184,
-       "end": 2191
+       "start": 2246,
+       "end": 2252
       },
       {
        "word": "limits",
-       "start": 2194,
-       "end": 2206
+       "start": 2256,
+       "end": 2269
       },
       {
        "word": "live",
-       "start": 2209,
-       "end": 2217
+       "start": 2279,
+       "end": 2289
       },
       {
        "word": "on",
-       "start": 2218,
-       "end": 2222
+       "start": 2294,
+       "end": 2299
       },
       {
        "word": "ENS.",
-       "start": 2226,
-       "end": 2258
+       "start": 2313,
+       "end": 2328
       },
       {
        "word": "A",
-       "start": 2265,
-       "end": 2268
+       "start": 2344,
+       "end": 2347
       },
       {
        "word": "twenty",
-       "start": 2270,
-       "end": 2281
+       "start": 2350,
+       "end": 2358
       },
       {
        "word": "dollar",
-       "start": 2283,
-       "end": 2292
+       "start": 2362,
+       "end": 2370
       },
       {
        "word": "cap,",
-       "start": 2294,
-       "end": 2310
+       "start": 2376,
+       "end": 2385
       },
       {
        "word": "a",
-       "start": 2316,
-       "end": 2318
+       "start": 2399,
+       "end": 2402
       },
       {
        "word": "sixty",
-       "start": 2321,
-       "end": 2333
+       "start": 2404,
+       "end": 2418
       },
       {
        "word": "basis",
-       "start": 2336,
-       "end": 2346
+       "start": 2422,
+       "end": 2433
       },
       {
        "word": "point",
-       "start": 2348,
-       "end": 2357
+       "start": 2439,
+       "end": 2448
       },
       {
        "word": "slippage",
-       "start": 2359,
-       "end": 2373
+       "start": 2451,
+       "end": 2466
       },
       {
        "word": "ceiling,",
-       "start": 2375,
-       "end": 2394
+       "start": 2468,
+       "end": 2478
       },
       {
        "word": "one",
-       "start": 2401,
-       "end": 2407
-      },
-      {
-       "word": "allowed",
-       "start": 2409,
-       "end": 2421
-      },
-      {
-       "word": "pool,",
-       "start": 2423,
-       "end": 2439
-      },
-      {
-       "word": "and",
-       "start": 2445,
-       "end": 2451
-      },
-      {
-       "word": "a",
-       "start": 2454,
-       "end": 2455
-      },
-      {
-       "word": "kill",
-       "start": 2457,
-       "end": 2464
-      },
-      {
-       "word": "switch",
-       "start": 2466,
-       "end": 2479
-      },
-      {
-       "word": "the",
-       "start": 2481,
-       "end": 2485
-      },
-      {
-       "word": "owner",
-       "start": 2487,
+       "start": 2491,
        "end": 2496
       },
       {
-       "word": "holds.",
-       "start": 2498,
-       "end": 2521
+       "word": "allowed",
+       "start": 2499,
+       "end": 2509
       },
       {
-       "word": "The",
+       "word": "pool,",
+       "start": 2512,
+       "end": 2520
+      },
+      {
+       "word": "and",
        "start": 2533,
        "end": 2538
       },
       {
-       "word": "agent",
-       "start": 2540,
-       "end": 2550
+       "word": "a",
+       "start": 2541,
+       "end": 2544
       },
       {
-       "word": "reads",
-       "start": 2552,
-       "end": 2561
+       "word": "kill",
+       "start": 2548,
+       "end": 2556
       },
       {
-       "word": "them",
-       "start": 2563,
+       "word": "switch",
+       "start": 2559,
        "end": 2572
       },
       {
+       "word": "the",
+       "start": 2573,
+       "end": 2584
+      },
+      {
+       "word": "owner",
+       "start": 2592,
+       "end": 2601
+      },
+      {
+       "word": "holds.",
+       "start": 2603,
+       "end": 2616
+      },
+      {
+       "word": "The",
+       "start": 2629,
+       "end": 2632
+      },
+      {
+       "word": "agent",
+       "start": 2634,
+       "end": 2644
+      },
+      {
+       "word": "reads",
+       "start": 2647,
+       "end": 2654
+      },
+      {
+       "word": "them",
+       "start": 2656,
+       "end": 2662
+      },
+      {
        "word": "every",
-       "start": 2575,
-       "end": 2585
+       "start": 2669,
+       "end": 2676
       },
       {
        "word": "cycle.",
-       "start": 2587,
-       "end": 2613
+       "start": 2677,
+       "end": 2689
       }
      ]
     }
@@ -1355,165 +1417,165 @@
   },
   {
    "id": "trade",
-   "from": 2634,
+   "from": 2697,
    "durationInFrames": 444,
    "lines": [
     {
      "voice": "narrator",
      "text": "When every check passes, it trades on mainnet. At four fifty-one PM, it sold a hundred and twelve HBAR for just under five USDC, at six basis points of cost.",
      "file": "audio/vo/trade_0.mp3",
-     "startFrame": 2646,
-     "durationFrames": 381,
+     "startFrame": 2705,
+     "durationFrames": 429,
      "words": [
       {
        "word": "When",
-       "start": 2646,
-       "end": 2654
+       "start": 2709,
+       "end": 2712
       },
       {
        "word": "every",
-       "start": 2656,
-       "end": 2665
+       "start": 2715,
+       "end": 2722
       },
       {
        "word": "check",
-       "start": 2667,
-       "end": 2674
+       "start": 2724,
+       "end": 2731
       },
       {
        "word": "passes,",
-       "start": 2676,
-       "end": 2696
+       "start": 2734,
+       "end": 2748
       },
       {
        "word": "it",
-       "start": 2699,
-       "end": 2704
+       "start": 2760,
+       "end": 2764
       },
       {
        "word": "trades",
-       "start": 2706,
-       "end": 2715
+       "start": 2768,
+       "end": 2781
       },
       {
        "word": "on",
-       "start": 2717,
-       "end": 2720
+       "start": 2785,
+       "end": 2791
       },
       {
        "word": "mainnet.",
-       "start": 2722,
-       "end": 2743
+       "start": 2797,
+       "end": 2811
       },
       {
        "word": "At",
-       "start": 2749,
-       "end": 2754
+       "start": 2823,
+       "end": 2830
       },
       {
        "word": "four",
-       "start": 2757,
-       "end": 2765
-      },
-      {
-       "word": "fifty-one",
-       "start": 2767,
-       "end": 2787
-      },
-      {
-       "word": "PM,",
-       "start": 2788,
-       "end": 2807
-      },
-      {
-       "word": "it",
-       "start": 2811,
-       "end": 2816
-      },
-      {
-       "word": "sold",
-       "start": 2818,
-       "end": 2826
-      },
-      {
-       "word": "a",
-       "start": 2828,
-       "end": 2829
-      },
-      {
-       "word": "hundred",
-       "start": 2831,
+       "start": 2833,
        "end": 2841
       },
       {
+       "word": "fifty-one",
+       "start": 2859,
+       "end": 2875
+      },
+      {
+       "word": "PM,",
+       "start": 2879,
+       "end": 2888
+      },
+      {
+       "word": "it",
+       "start": 2898,
+       "end": 2901
+      },
+      {
+       "word": "sold",
+       "start": 2903,
+       "end": 2914
+      },
+      {
+       "word": "a",
+       "start": 2917,
+       "end": 2920
+      },
+      {
+       "word": "hundred",
+       "start": 2922,
+       "end": 2931
+      },
+      {
        "word": "and",
-       "start": 2842,
-       "end": 2844
+       "start": 2932,
+       "end": 2937
       },
       {
        "word": "twelve",
-       "start": 2846,
-       "end": 2857
+       "start": 2940,
+       "end": 2950
       },
       {
        "word": "HBAR",
-       "start": 2858,
-       "end": 2874
+       "start": 2952,
+       "end": 2965
       },
       {
        "word": "for",
-       "start": 2876,
-       "end": 2881
+       "start": 2967,
+       "end": 2971
       },
       {
        "word": "just",
-       "start": 2883,
-       "end": 2890
+       "start": 2974,
+       "end": 2983
       },
       {
        "word": "under",
-       "start": 2892,
-       "end": 2899
+       "start": 2997,
+       "end": 3004
       },
       {
        "word": "five",
-       "start": 2901,
-       "end": 2915
+       "start": 3006,
+       "end": 3013
       },
       {
        "word": "USDC,",
-       "start": 2917,
-       "end": 2954
+       "start": 3016,
+       "end": 3034
       },
       {
        "word": "at",
-       "start": 2957,
-       "end": 2962
+       "start": 3047,
+       "end": 3051
       },
       {
        "word": "six",
-       "start": 2965,
-       "end": 2972
+       "start": 3056,
+       "end": 3065
       },
       {
        "word": "basis",
-       "start": 2974,
-       "end": 2986
+       "start": 3072,
+       "end": 3082
       },
       {
        "word": "points",
-       "start": 2988,
-       "end": 2996
+       "start": 3085,
+       "end": 3097
       },
       {
        "word": "of",
-       "start": 2998,
-       "end": 3000
+       "start": 3105,
+       "end": 3110
       },
       {
        "word": "cost.",
-       "start": 3002,
-       "end": 3026
+       "start": 3114,
+       "end": 3124
       }
      ]
     }
@@ -1521,195 +1583,205 @@
   },
   {
    "id": "sell",
-   "from": 3078,
-   "durationInFrames": 492,
+   "from": 3141,
+   "durationInFrames": 501,
    "lines": [
     {
      "voice": "narrator",
-     "text": "And it sells what it knows. Any agent can buy a toxicity quote for a cent or two in USDC, over x402. The facilitator pays the gas. People can pay with HashPack, right in the app.",
+     "text": "And it sells what it knows. Any agent can buy a toxicity quote for a cent or two, in USDC or HBAR, over x402. A retry never charges twice. People can pay with HashPack, right in the app.",
      "file": "audio/vo/sell_0.mp3",
-     "startFrame": 3090,
-     "durationFrames": 438,
+     "startFrame": 3149,
+     "durationFrames": 493,
      "words": [
       {
        "word": "And",
-       "start": 3090,
-       "end": 3095
-      },
-      {
-       "word": "it",
-       "start": 3097,
-       "end": 3100
-      },
-      {
-       "word": "sells",
-       "start": 3102,
-       "end": 3112
-      },
-      {
-       "word": "what",
-       "start": 3113,
-       "end": 3117
-      },
-      {
-       "word": "it",
-       "start": 3119,
-       "end": 3122
-      },
-      {
-       "word": "knows.",
-       "start": 3124,
-       "end": 3143
-      },
-      {
-       "word": "Any",
-       "start": 3149,
+       "start": 3152,
        "end": 3156
       },
       {
-       "word": "agent",
-       "start": 3159,
-       "end": 3169
+       "word": "it",
+       "start": 3157,
+       "end": 3161
       },
       {
-       "word": "can",
-       "start": 3171,
-       "end": 3176
+       "word": "sells",
+       "start": 3163,
+       "end": 3172
       },
       {
-       "word": "buy",
-       "start": 3178,
-       "end": 3184
+       "word": "what",
+       "start": 3174,
+       "end": 3178
       },
       {
-       "word": "a",
-       "start": 3186,
-       "end": 3187
+       "word": "it",
+       "start": 3179,
+       "end": 3183
       },
       {
-       "word": "toxicity",
-       "start": 3189,
-       "end": 3207
+       "word": "knows.",
+       "start": 3184,
+       "end": 3193
       },
       {
-       "word": "quote",
+       "word": "Any",
        "start": 3209,
-       "end": 3216
+       "end": 3214
       },
       {
-       "word": "for",
-       "start": 3217,
-       "end": 3222
-      },
-      {
-       "word": "a",
-       "start": 3224,
+       "word": "agent",
+       "start": 3215,
        "end": 3224
       },
       {
-       "word": "cent",
+       "word": "can",
        "start": 3226,
-       "end": 3233
+       "end": 3232
+      },
+      {
+       "word": "buy",
+       "start": 3234,
+       "end": 3243
+      },
+      {
+       "word": "a",
+       "start": 3245,
+       "end": 3248
+      },
+      {
+       "word": "toxicity",
+       "start": 3251,
+       "end": 3275
+      },
+      {
+       "word": "quote",
+       "start": 3283,
+       "end": 3291
+      },
+      {
+       "word": "for",
+       "start": 3293,
+       "end": 3298
+      },
+      {
+       "word": "a",
+       "start": 3301,
+       "end": 3306
+      },
+      {
+       "word": "cent",
+       "start": 3309,
+       "end": 3318
       },
       {
        "word": "or",
-       "start": 3235,
-       "end": 3238
+       "start": 3322,
+       "end": 3325
       },
       {
-       "word": "two",
-       "start": 3240,
-       "end": 3247
+       "word": "two,",
+       "start": 3328,
+       "end": 3333
       },
       {
        "word": "in",
-       "start": 3253,
-       "end": 3257
+       "start": 3349,
+       "end": 3352
       },
       {
-       "word": "USDC,",
-       "start": 3261,
-       "end": 3295
+       "word": "USDC",
+       "start": 3354,
+       "end": 3375
+      },
+      {
+       "word": "or",
+       "start": 3381,
+       "end": 3384
+      },
+      {
+       "word": "HBAR,",
+       "start": 3386,
+       "end": 3397
       },
       {
        "word": "over",
-       "start": 3298,
-       "end": 3307
+       "start": 3411,
+       "end": 3419
       },
       {
        "word": "x402.",
-       "start": 3313,
-       "end": 3351
+       "start": 3426,
+       "end": 3448
       },
       {
-       "word": "The",
-       "start": 3360,
-       "end": 3363
+       "word": "A",
+       "start": 3459,
+       "end": 3462
       },
       {
-       "word": "facilitator",
-       "start": 3365,
-       "end": 3390
+       "word": "retry",
+       "start": 3463,
+       "end": 3473
       },
       {
-       "word": "pays",
-       "start": 3392,
-       "end": 3401
+       "word": "never",
+       "start": 3476,
+       "end": 3483
       },
       {
-       "word": "the",
-       "start": 3402,
-       "end": 3405
+       "word": "charges",
+       "start": 3485,
+       "end": 3496
       },
       {
-       "word": "gas.",
-       "start": 3407,
-       "end": 3425
+       "word": "twice.",
+       "start": 3498,
+       "end": 3510
       },
       {
        "word": "People",
-       "start": 3430,
-       "end": 3440
+       "start": 3527,
+       "end": 3538
       },
       {
        "word": "can",
-       "start": 3441,
-       "end": 3447
+       "start": 3549,
+       "end": 3555
       },
       {
        "word": "pay",
-       "start": 3449,
-       "end": 3456
+       "start": 3556,
+       "end": 3561
       },
       {
        "word": "with",
-       "start": 3458,
-       "end": 3463
+       "start": 3563,
+       "end": 3568
       },
       {
        "word": "HashPack,",
-       "start": 3465,
-       "end": 3488
+       "start": 3571,
+       "end": 3588
       },
       {
        "word": "right",
-       "start": 3491,
-       "end": 3499
+       "start": 3598,
+       "end": 3609
       },
       {
        "word": "in",
-       "start": 3500,
-       "end": 3503
+       "start": 3619,
+       "end": 3622
       },
       {
        "word": "the",
-       "start": 3504,
-       "end": 3507
+       "start": 3624,
+       "end": 3627
       },
       {
        "word": "app.",
-       "start": 3509,
-       "end": 3527
+       "start": 3628,
+       "end": 3634
       }
      ]
     }
@@ -1717,165 +1789,165 @@
   },
   {
    "id": "proof",
-   "from": 3570,
-   "durationInFrames": 354,
+   "from": 3642,
+   "durationInFrames": 356,
    "lines": [
     {
      "voice": "narrator",
      "text": "Every quote says how old it is, and carries its proof: the exact data behind the hash, and where Hedera stamped it. A buyer can check it without trusting us.",
      "file": "audio/vo/proof_0.mp3",
-     "startFrame": 3582,
-     "durationFrames": 304,
+     "startFrame": 3650,
+     "durationFrames": 348,
      "words": [
       {
        "word": "Every",
-       "start": 3582,
-       "end": 3591
+       "start": 3654,
+       "end": 3660
       },
       {
        "word": "quote",
-       "start": 3593,
-       "end": 3601
+       "start": 3662,
+       "end": 3669
       },
       {
        "word": "says",
-       "start": 3602,
-       "end": 3609
-      },
-      {
-       "word": "how",
-       "start": 3611,
-       "end": 3614
-      },
-      {
-       "word": "old",
-       "start": 3618,
-       "end": 3624
-      },
-      {
-       "word": "it",
-       "start": 3626,
-       "end": 3628
-      },
-      {
-       "word": "is,",
-       "start": 3631,
-       "end": 3642
-      },
-      {
-       "word": "and",
-       "start": 3643,
-       "end": 3648
-      },
-      {
-       "word": "carries",
-       "start": 3650,
-       "end": 3661
-      },
-      {
-       "word": "its",
-       "start": 3663,
-       "end": 3666
-      },
-      {
-       "word": "proof:",
-       "start": 3668,
+       "start": 3672,
        "end": 3683
       },
       {
-       "word": "the",
-       "start": 3690,
-       "end": 3693
+       "word": "how",
+       "start": 3685,
+       "end": 3692
       },
       {
-       "word": "exact",
-       "start": 3695,
-       "end": 3706
-      },
-      {
-       "word": "data",
-       "start": 3707,
-       "end": 3716
-      },
-      {
-       "word": "behind",
-       "start": 3717,
-       "end": 3727
-      },
-      {
-       "word": "the",
-       "start": 3729,
-       "end": 3731
-      },
-      {
-       "word": "hash,",
-       "start": 3733,
-       "end": 3745
-      },
-      {
-       "word": "and",
-       "start": 3746,
-       "end": 3751
-      },
-      {
-       "word": "where",
-       "start": 3752,
-       "end": 3758
-      },
-      {
-       "word": "Hedera",
-       "start": 3759,
-       "end": 3773
-      },
-      {
-       "word": "stamped",
-       "start": 3775,
-       "end": 3786
-      },
-      {
-       "word": "it.",
-       "start": 3788,
-       "end": 3799
-      },
-      {
-       "word": "A",
-       "start": 3804,
-       "end": 3806
-      },
-      {
-       "word": "buyer",
-       "start": 3809,
-       "end": 3818
-      },
-      {
-       "word": "can",
-       "start": 3820,
-       "end": 3824
-      },
-      {
-       "word": "check",
-       "start": 3826,
-       "end": 3833
+       "word": "old",
+       "start": 3694,
+       "end": 3700
       },
       {
        "word": "it",
-       "start": 3835,
-       "end": 3838
+       "start": 3702,
+       "end": 3705
+      },
+      {
+       "word": "is,",
+       "start": 3707,
+       "end": 3714
+      },
+      {
+       "word": "and",
+       "start": 3720,
+       "end": 3724
+      },
+      {
+       "word": "carries",
+       "start": 3727,
+       "end": 3740
+      },
+      {
+       "word": "its",
+       "start": 3747,
+       "end": 3753
+      },
+      {
+       "word": "proof:",
+       "start": 3755,
+       "end": 3765
+      },
+      {
+       "word": "the",
+       "start": 3777,
+       "end": 3781
+      },
+      {
+       "word": "exact",
+       "start": 3784,
+       "end": 3793
+      },
+      {
+       "word": "data",
+       "start": 3795,
+       "end": 3804
+      },
+      {
+       "word": "behind",
+       "start": 3805,
+       "end": 3813
+      },
+      {
+       "word": "the",
+       "start": 3814,
+       "end": 3816
+      },
+      {
+       "word": "hash,",
+       "start": 3817,
+       "end": 3826
+      },
+      {
+       "word": "and",
+       "start": 3837,
+       "end": 3843
+      },
+      {
+       "word": "where",
+       "start": 3845,
+       "end": 3854
+      },
+      {
+       "word": "Hedera",
+       "start": 3856,
+       "end": 3868
+      },
+      {
+       "word": "stamped",
+       "start": 3871,
+       "end": 3886
+      },
+      {
+       "word": "it.",
+       "start": 3896,
+       "end": 3902
+      },
+      {
+       "word": "A",
+       "start": 3918,
+       "end": 3919
+      },
+      {
+       "word": "buyer",
+       "start": 3921,
+       "end": 3928
+      },
+      {
+       "word": "can",
+       "start": 3930,
+       "end": 3936
+      },
+      {
+       "word": "check",
+       "start": 3937,
+       "end": 3944
+      },
+      {
+       "word": "it",
+       "start": 3946,
+       "end": 3951
       },
       {
        "word": "without",
-       "start": 3839,
-       "end": 3849
+       "start": 3952,
+       "end": 3964
       },
       {
        "word": "trusting",
-       "start": 3850,
-       "end": 3863
+       "start": 3970,
+       "end": 3982
       },
       {
        "word": "us.",
-       "start": 3866,
-       "end": 3886
+       "start": 3985,
+       "end": 3990
       }
      ]
     }
@@ -1883,165 +1955,165 @@
   },
   {
    "id": "uniswap",
-   "from": 3924,
-   "durationInFrames": 360,
+   "from": 3998,
+   "durationInFrames": 386,
    "lines": [
     {
      "voice": "narrator",
      "text": "The same score runs a Uniswap v4 hook on Unichain. When flow turns toxic, the pool's fee rises with it. If the signal goes stale, it falls back to safe.",
      "file": "audio/vo/uniswap_0.mp3",
-     "startFrame": 3936,
-     "durationFrames": 321,
+     "startFrame": 4006,
+     "durationFrames": 378,
      "words": [
       {
        "word": "The",
-       "start": 3936,
-       "end": 3940
+       "start": 4009,
+       "end": 4011
       },
       {
        "word": "same",
-       "start": 3942,
-       "end": 3947
+       "start": 4013,
+       "end": 4019
       },
       {
        "word": "score",
-       "start": 3948,
-       "end": 3957
+       "start": 4022,
+       "end": 4029
       },
       {
        "word": "runs",
-       "start": 3958,
-       "end": 3965
+       "start": 4032,
+       "end": 4042
       },
       {
        "word": "a",
-       "start": 3966,
-       "end": 3967
+       "start": 4047,
+       "end": 4049
       },
       {
        "word": "Uniswap",
-       "start": 3970,
-       "end": 3984
+       "start": 4051,
+       "end": 4064
       },
       {
        "word": "v4",
-       "start": 3986,
-       "end": 4002
+       "start": 4066,
+       "end": 4077
       },
       {
        "word": "hook",
-       "start": 4004,
-       "end": 4012
+       "start": 4079,
+       "end": 4085
       },
       {
        "word": "on",
-       "start": 4016,
-       "end": 4021
+       "start": 4087,
+       "end": 4090
       },
       {
        "word": "Unichain.",
-       "start": 4024,
-       "end": 4047
+       "start": 4092,
+       "end": 4107
       },
       {
        "word": "When",
-       "start": 4053,
-       "end": 4059
+       "start": 4120,
+       "end": 4126
       },
       {
        "word": "flow",
-       "start": 4061,
-       "end": 4068
+       "start": 4128,
+       "end": 4136
       },
       {
        "word": "turns",
-       "start": 4070,
-       "end": 4079
+       "start": 4137,
+       "end": 4152
       },
       {
        "word": "toxic,",
-       "start": 4081,
-       "end": 4100
+       "start": 4157,
+       "end": 4173
       },
       {
        "word": "the",
-       "start": 4101,
-       "end": 4104
+       "start": 4188,
+       "end": 4191
       },
       {
        "word": "pool's",
-       "start": 4106,
-       "end": 4114
+       "start": 4194,
+       "end": 4209
       },
       {
        "word": "fee",
-       "start": 4116,
-       "end": 4123
-      },
-      {
-       "word": "rises",
-       "start": 4124,
-       "end": 4135
-      },
-      {
-       "word": "with",
-       "start": 4137,
-       "end": 4142
-      },
-      {
-       "word": "it.",
-       "start": 4144,
-       "end": 4155
-      },
-      {
-       "word": "If",
-       "start": 4161,
-       "end": 4164
-      },
-      {
-       "word": "the",
-       "start": 4166,
-       "end": 4168
-      },
-      {
-       "word": "signal",
-       "start": 4169,
-       "end": 4179
-      },
-      {
-       "word": "goes",
-       "start": 4181,
-       "end": 4187
-      },
-      {
-       "word": "stale,",
-       "start": 4189,
-       "end": 4205
-      },
-      {
-       "word": "it",
-       "start": 4209,
-       "end": 4213
-      },
-      {
-       "word": "falls",
-       "start": 4215,
+       "start": 4214,
        "end": 4223
       },
       {
+       "word": "rises",
+       "start": 4238,
+       "end": 4249
+      },
+      {
+       "word": "with",
+       "start": 4250,
+       "end": 4254
+      },
+      {
+       "word": "it.",
+       "start": 4256,
+       "end": 4260
+      },
+      {
+       "word": "If",
+       "start": 4274,
+       "end": 4277
+      },
+      {
+       "word": "the",
+       "start": 4278,
+       "end": 4280
+      },
+      {
+       "word": "signal",
+       "start": 4281,
+       "end": 4292
+      },
+      {
+       "word": "goes",
+       "start": 4295,
+       "end": 4302
+      },
+      {
+       "word": "stale,",
+       "start": 4303,
+       "end": 4311
+      },
+      {
+       "word": "it",
+       "start": 4323,
+       "end": 4326
+      },
+      {
+       "word": "falls",
+       "start": 4337,
+       "end": 4351
+      },
+      {
        "word": "back",
-       "start": 4224,
-       "end": 4230
+       "start": 4353,
+       "end": 4360
       },
       {
        "word": "to",
-       "start": 4231,
-       "end": 4233
+       "start": 4361,
+       "end": 4364
       },
       {
        "word": "safe.",
-       "start": 4236,
-       "end": 4256
+       "start": 4366,
+       "end": 4376
       }
      ]
     }
@@ -2049,160 +2121,160 @@
   },
   {
    "id": "books",
-   "from": 4284,
-   "durationInFrames": 387,
+   "from": 4384,
+   "durationInFrames": 458,
    "lines": [
     {
      "voice": "narrator",
      "text": "It keeps its own books. An outside account has bought over twenty quotes: about forty-five cents in, against twenty cents of on-chain cost. Our own test payments don't count.",
      "file": "audio/vo/books_0.mp3",
-     "startFrame": 4296,
-     "durationFrames": 360,
+     "startFrame": 4392,
+     "durationFrames": 450,
      "words": [
       {
        "word": "It",
-       "start": 4296,
-       "end": 4301
+       "start": 4395,
+       "end": 4399
       },
       {
        "word": "keeps",
-       "start": 4303,
-       "end": 4312
-      },
-      {
-       "word": "its",
-       "start": 4314,
-       "end": 4318
-      },
-      {
-       "word": "own",
-       "start": 4320,
-       "end": 4324
-      },
-      {
-       "word": "books.",
-       "start": 4326,
-       "end": 4343
-      },
-      {
-       "word": "An",
-       "start": 4352,
-       "end": 4357
-      },
-      {
-       "word": "outside",
-       "start": 4359,
-       "end": 4372
-      },
-      {
-       "word": "account",
-       "start": 4373,
-       "end": 4386
-      },
-      {
-       "word": "has",
-       "start": 4388,
-       "end": 4391
-      },
-      {
-       "word": "bought",
-       "start": 4394,
-       "end": 4400
-      },
-      {
-       "word": "over",
-       "start": 4402,
+       "start": 4400,
        "end": 4409
       },
       {
-       "word": "twenty",
-       "start": 4411,
-       "end": 4422
-      },
-      {
-       "word": "quotes:",
-       "start": 4424,
-       "end": 4443
-      },
-      {
-       "word": "about",
-       "start": 4448,
-       "end": 4457
-      },
-      {
-       "word": "forty-five",
-       "start": 4459,
-       "end": 4478
-      },
-      {
-       "word": "cents",
-       "start": 4479,
-       "end": 4487
-      },
-      {
-       "word": "in,",
-       "start": 4489,
-       "end": 4500
-      },
-      {
-       "word": "against",
-       "start": 4505,
-       "end": 4517
-      },
-      {
-       "word": "twenty",
-       "start": 4518,
-       "end": 4529
-      },
-      {
-       "word": "cents",
-       "start": 4531,
-       "end": 4540
-      },
-      {
-       "word": "of",
-       "start": 4542,
-       "end": 4544
-      },
-      {
-       "word": "on-chain",
-       "start": 4546,
-       "end": 4558
-      },
-      {
-       "word": "cost.",
-       "start": 4560,
-       "end": 4578
-      },
-      {
-       "word": "Our",
-       "start": 4584,
-       "end": 4589
+       "word": "its",
+       "start": 4412,
+       "end": 4417
       },
       {
        "word": "own",
-       "start": 4591,
-       "end": 4596
+       "start": 4418,
+       "end": 4424
+      },
+      {
+       "word": "books.",
+       "start": 4426,
+       "end": 4436
+      },
+      {
+       "word": "An",
+       "start": 4448,
+       "end": 4452
+      },
+      {
+       "word": "outside",
+       "start": 4454,
+       "end": 4465
+      },
+      {
+       "word": "account",
+       "start": 4466,
+       "end": 4478
+      },
+      {
+       "word": "has",
+       "start": 4479,
+       "end": 4486
+      },
+      {
+       "word": "bought",
+       "start": 4488,
+       "end": 4496
+      },
+      {
+       "word": "over",
+       "start": 4502,
+       "end": 4508
+      },
+      {
+       "word": "twenty",
+       "start": 4515,
+       "end": 4526
+      },
+      {
+       "word": "quotes:",
+       "start": 4531,
+       "end": 4541
+      },
+      {
+       "word": "about",
+       "start": 4558,
+       "end": 4569
+      },
+      {
+       "word": "forty-five",
+       "start": 4576,
+       "end": 4594
+      },
+      {
+       "word": "cents",
+       "start": 4597,
+       "end": 4607
+      },
+      {
+       "word": "in,",
+       "start": 4611,
+       "end": 4616
+      },
+      {
+       "word": "against",
+       "start": 4637,
+       "end": 4652
+      },
+      {
+       "word": "twenty",
+       "start": 4658,
+       "end": 4666
+      },
+      {
+       "word": "cents",
+       "start": 4669,
+       "end": 4679
+      },
+      {
+       "word": "of",
+       "start": 4682,
+       "end": 4687
+      },
+      {
+       "word": "on-chain",
+       "start": 4690,
+       "end": 4736
+      },
+      {
+       "word": "cost.",
+       "start": 4738,
+       "end": 4750
+      },
+      {
+       "word": "Our",
+       "start": 4767,
+       "end": 4775
+      },
+      {
+       "word": "own",
+       "start": 4777,
+       "end": 4783
       },
       {
        "word": "test",
-       "start": 4597,
-       "end": 4604
+       "start": 4785,
+       "end": 4793
       },
       {
        "word": "payments",
-       "start": 4605,
-       "end": 4621
+       "start": 4795,
+       "end": 4810
       },
       {
        "word": "don't",
-       "start": 4623,
-       "end": 4629
+       "start": 4816,
+       "end": 4823
       },
       {
        "word": "count.",
-       "start": 4631,
-       "end": 4655
+       "start": 4824,
+       "end": 4834
       }
      ]
     }
@@ -2210,110 +2282,110 @@
   },
   {
    "id": "unique",
-   "from": 4671,
+   "from": 4842,
    "durationInFrames": 234,
    "lines": [
     {
      "voice": "narrator",
      "text": "It knows when not to trade. It earns from what it knows. And it proves every step on chain.",
      "file": "audio/vo/unique_0.mp3",
-     "startFrame": 4683,
-     "durationFrames": 197,
+     "startFrame": 4850,
+     "durationFrames": 188,
      "words": [
       {
        "word": "It",
-       "start": 4683,
-       "end": 4688
+       "start": 4852,
+       "end": 4857
       },
       {
        "word": "knows",
-       "start": 4690,
-       "end": 4697
+       "start": 4858,
+       "end": 4869
       },
       {
        "word": "when",
-       "start": 4699,
-       "end": 4704
+       "start": 4871,
+       "end": 4876
       },
       {
        "word": "not",
-       "start": 4706,
-       "end": 4711
+       "start": 4878,
+       "end": 4881
       },
       {
        "word": "to",
-       "start": 4712,
-       "end": 4714
+       "start": 4883,
+       "end": 4886
       },
       {
        "word": "trade.",
-       "start": 4716,
-       "end": 4735
+       "start": 4887,
+       "end": 4897
       },
       {
        "word": "It",
-       "start": 4743,
-       "end": 4748
+       "start": 4911,
+       "end": 4914
       },
       {
        "word": "earns",
-       "start": 4751,
-       "end": 4762
+       "start": 4917,
+       "end": 4926
       },
       {
        "word": "from",
-       "start": 4764,
-       "end": 4769
+       "start": 4927,
+       "end": 4934
       },
       {
        "word": "what",
-       "start": 4771,
-       "end": 4777
+       "start": 4935,
+       "end": 4940
       },
       {
        "word": "it",
-       "start": 4779,
-       "end": 4782
+       "start": 4942,
+       "end": 4946
       },
       {
        "word": "knows.",
-       "start": 4784,
-       "end": 4802
+       "start": 4947,
+       "end": 4956
       },
       {
        "word": "And",
-       "start": 4808,
-       "end": 4813
+       "start": 4963,
+       "end": 4966
       },
       {
        "word": "it",
-       "start": 4815,
-       "end": 4818
+       "start": 4968,
+       "end": 4971
       },
       {
        "word": "proves",
-       "start": 4820,
-       "end": 4832
+       "start": 4975,
+       "end": 4987
       },
       {
        "word": "every",
-       "start": 4834,
-       "end": 4841
+       "start": 4993,
+       "end": 5000
       },
       {
        "word": "step",
-       "start": 4843,
-       "end": 4850
+       "start": 5003,
+       "end": 5013
       },
       {
        "word": "on",
-       "start": 4852,
-       "end": 4855
+       "start": 5014,
+       "end": 5019
       },
       {
        "word": "chain.",
-       "start": 4857,
-       "end": 4879
+       "start": 5020,
+       "end": 5029
       }
      ]
     }
@@ -2321,85 +2393,85 @@
   },
   {
    "id": "close",
-   "from": 4905,
+   "from": 5076,
    "durationInFrames": 300,
    "lines": [
     {
      "voice": "narrator",
      "text": "Parity. The LP desk that pays its own way. Running now on Hedera mainnet.",
      "file": "audio/vo/close_0.mp3",
-     "startFrame": 4917,
-     "durationFrames": 208,
+     "startFrame": 5084,
+     "durationFrames": 176,
      "words": [
       {
        "word": "Parity.",
-       "start": 4917,
-       "end": 4943
+       "start": 5086,
+       "end": 5103
       },
       {
        "word": "The",
-       "start": 4953,
-       "end": 4957
+       "start": 5114,
+       "end": 5117
       },
       {
        "word": "LP",
-       "start": 4961,
-       "end": 4974
+       "start": 5120,
+       "end": 5129
       },
       {
        "word": "desk",
-       "start": 4979,
-       "end": 4993
+       "start": 5131,
+       "end": 5140
       },
       {
        "word": "that",
-       "start": 4995,
-       "end": 5000
+       "start": 5142,
+       "end": 5146
       },
       {
        "word": "pays",
-       "start": 5003,
-       "end": 5010
+       "start": 5149,
+       "end": 5158
       },
       {
        "word": "its",
-       "start": 5012,
-       "end": 5016
+       "start": 5160,
+       "end": 5165
       },
       {
        "word": "own",
-       "start": 5018,
-       "end": 5022
+       "start": 5167,
+       "end": 5172
       },
       {
        "word": "way.",
-       "start": 5024,
-       "end": 5038
+       "start": 5174,
+       "end": 5180
       },
       {
        "word": "Running",
-       "start": 5048,
-       "end": 5057
+       "start": 5192,
+       "end": 5201
       },
       {
        "word": "now",
-       "start": 5059,
-       "end": 5068
+       "start": 5203,
+       "end": 5211
       },
       {
        "word": "on",
-       "start": 5072,
-       "end": 5077
+       "start": 5214,
+       "end": 5218
       },
       {
        "word": "Hedera",
-       "start": 5079,
-       "end": 5093
+       "start": 5219,
+       "end": 5230
       },
       {
        "word": "mainnet.",
-       "start": 5095,
-       "end": 5125
+       "start": 5232,
+       "end": 5246
       }
      ]
     }

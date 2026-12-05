@@ -21,8 +21,7 @@
       "lines": [
         {
           "voice": "narrator",
-          "text": "Liquidity providers lose money whenever a pool's price goes stale. On December fifth, HBAR sat at four point four seven cents on SaucerSwap, and four point five four everywhere else. Fast traders take that gap. Now AI agents trade it too, with nothing checking first.",
-          "say": "Liquidity providers lose money whenever a pool's price goes stale. On December fifth, H-bar sat at four point four seven cents on Saucer Swap, and four point five four everywhere else. Fast traders take that gap. Now AI agents trade it too, with nothing checking first."
+          "text": "Liquidity providers lose money whenever a pool's price goes stale. On fifth of December, HBAR sat at four point four seven cents on SaucerSwap, and four point five four everywhere else. Fast traders take that gap. Now AI agents trade it too, with nothing checking first."
         }
       ]
     },

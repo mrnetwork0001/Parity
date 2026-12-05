@@ -46,6 +46,11 @@ export const How: React.FC = () => {
           <Panel mode="dark" x={0} y={0} w={340} at={rel("model") - 4} title="Model" meta="proposes">
             <div style={{ fontFamily: mono, fontSize: 22, color: P.strong, padding: "18px 0 6px" }}>{D.finalAction}</div>
             <Meta mode="dark">tox {Q.toxicityScore.toFixed(2)} · {D.quote.regime ?? "ELEVATED"}</Meta>
+            {/* the first live 0G call's ledger entry: $0.002117, as billed by 0G */}
+            <div style={{ marginTop: 16, paddingTop: 12, borderTop: `1px solid ${P.line}`, opacity: ease(f, rel("0G") - 4) }}>
+              <div style={{ fontFamily: mono, fontSize: 18, color: P.accent }}>0G Compute · gpt-5-mini</div>
+              <Meta mode="dark">$0.0021 per call, booked as a cost</Meta>
+            </div>
           </Panel>
         </div>
         <svg width={120} height={20} style={{ position: "absolute", left: 660, top: 380, opacity: ease(f, rel("proposes.")) }}>
@@ -59,7 +64,7 @@ export const How: React.FC = () => {
       </Shot>
 
       <Shot from={s3} mode="light" shake={[rel("Hedera.") + 4]}>
-        <Line text="Nothing moves until the verdict is on Hedera." mode="light" at={0} times={[rel("Nothing"), rel("moves"), rel("until"), rel("the", 1), rel("verdict"), rel("is"), rel("on"), rel("Hedera.")]} y={90} size={54} />
+        <Line text="Nothing moves until the verdict is on Hedera." mode="light" at={0} times={[rel("Nothing"), rel("moves"), rel("until"), rel("the", 2), rel("verdict"), rel("is"), rel("on"), rel("Hedera.")]} y={90} size={54} />
         <Settle at={0} rot={8}>
           <Browser name="decisions" width={1180} left={370} top={220} light startFrom={60} />
         </Settle>

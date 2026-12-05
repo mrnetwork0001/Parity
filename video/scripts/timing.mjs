@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(fileURLToPath(import.meta.url), "../..");
-const FPS = 30, MAX = 5280; // 2:56, inside the 3:00 cap (the score is generated to this length)
+const FPS = 30, MAX = 5390; // 2:59.7, inside the 3:00 cap (no score to match since the music was removed)
 const END_HOLD = { close: 75, turn: 40, problem: 24 }; // min frames after last word, per scene
 const TRIM_ORDER = ["books", "uniswap", "proof", "sell", "trade", "ens", "how", "veto", "hedera", "problem", "unique"];
 // Words the voice is given phonetically (script.json `say`) are shown as written.

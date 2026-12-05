@@ -58,7 +58,7 @@ function effects(): Fx[] {
     { file: "coin", at: w("trade", "cost.") - 4, vol: 0.35 },
     // sell: endpoints list, the 402 rails, connect in the app
     ...[0, 5, 10].map((d) => ({ file: "click", at: w("sell", "sells") + d + 4, vol: 0.2 })),
-    ...["USDC", "x402.", "pays"].map((x) => ({ file: "click", at: w("sell", x), vol: 0.26 })),
+    ...["USDC", "HBAR,", "x402.", "twice."].map((x) => ({ file: "click", at: w("sell", x), vol: 0.26 })),
     { file: "click", at: w("sell", "HashPack") , vol: 0.4 },
     { file: "ping", at: w("sell", "HashPack") + (markOf("buy", "buy.qr") - markOf("buy", "buy.connect")), vol: 0.22 },
     // proof: the rows check out, the stamp lands
