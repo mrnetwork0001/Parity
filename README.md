@@ -1,193 +1,352 @@
-# Parity: the liquidity risk desk that pays its own way
+# Parity
 
-Parity is an autonomous agent on **Hedera mainnet** that does two jobs:
+**An AI agent that runs a liquidity risk desk on Hedera mainnet, refuses the trades that would hurt liquidity providers, and pays its own way by selling that judgement to other agents.**
 
-1. **It manages its own HBAR/USDC inventory on SaucerSwap V2.** An LLM proposes, a deterministic risk kernel disposes, and every verdict is hashed and anchored to the Hedera Consensus Service (HCS) *before* anything executes.
-2. **It sells that judgement to other agents over x402.** Buyers get toxicity quotes, EV-optimal range plans and **pre-trade clearances with a slippage guarantee**. If a cleared swap slips more than Parity promised, the fee is refunded on-chain after the swap is verified on the Mirror Node.
+Every minute Parity reads the HBAR/USDC pool on SaucerSwap V2, scores how *toxic* the order flow is for liquidity providers (LPs), lets a model propose an action, and then lets eight fixed checks decide. Every verdict is hashed and stamped on the Hedera Consensus Service (HCS) before anything moves. Other agents buy the same read over x402 (pay-per-request HTTP) for about a cent, and each answer carries a proof they can check against Hedera. The number it is judged by: **external revenue against on-chain cost**, kept in public books.
 
-It funds itself: revenue from other agents pays for its HCS fees, swaps, refunds and inference. When the runway shrinks it slows down, stops paying for an LLM, stops trading, and finally stops spending, while still selling quotes.
+Built for ETHGlobal Agentic Markets (December 2026) · App: [parity.mrnetwork.tech](https://parity.mrnetwork.tech) · Demo: `<VIDEO_URL>` · Code: [github.com/mrnetwork0001/Parity](https://github.com/mrnetwork0001/Parity)
 
-> **An LLM proposes, deterministic code disposes, and the chain keeps score.**
-
-Built for **ETHGlobal Agentic Markets**:
-- Hedera: *Most Profitable Agent* and *Smartest DeFi Agent*
-- ENS: *Best Integration of AI Agents with ENSv2*
-- Uniswap Foundation: *Build with Uniswap*
+**Judges, start here:** [parity.mrnetwork.tech/app](https://parity.mrnetwork.tech/app), the live desk console, no wallet needed. Open **Decisions** to see the latest verdict and its HCS stamp, then **Buy a live quote** (HashPack) if you want to pay for one. The docs (15 pages, including the API and the risk kernel) are at [/docs](https://parity.mrnetwork.tech/docs).
 
 ---
 
-## What makes it different
+## Four things it does, no wallet needed
 
-| | |
-|---|---|
-| **Verifiable track record** | Every 15 minutes the agent publishes a falsifiable forecast to HCS (`parity.prediction.v1`): "HBAR stays within ±X bps over the next hour, with 80% confidence." After the horizon it publishes the score (`parity.score.v1`). Anyone can recompute its calibration from the HCS topic; the dashboard has a **Verify on HCS** button that does exactly that in your browser. |
-| **Slippage guarantee with on-chain refunds** | `protected-execute` prices the caller's swap on the *live* pool (LP fee + exact single-range price impact), checks toxicity and size, and fixes a guaranteed maximum slippage. `POST /guarantee/claim` reconstructs the caller's fill from Mirror Node records. If the guarantee was breached, the gateway refunds the USDC fee with a Hedera transfer and logs it to HCS. |
-| **Value-based pricing** | price = base × margin × regime risk (1 / 1.5 / 2.5) × survival × credibility (0.8–1.2 from the on-chain track record). Advice costs more when it's worth more. |
-| **Survival economics** | Runway = treasury ÷ (burn − revenue), from Mirror Node balances and the ledger. The agent moves through THRIVING → CONSERVING (quant-only, 2× slower) → SURVIVAL (no trading, 4× slower) → SHUTDOWN (no spending), and announces each transition on HCS (`parity.mode.v1`). |
-| **Principled LP model** | The quant kernel uses the Milionis et al. LVR result: LVR = σ²/8 × value per unit time, amplified by range concentration. It **refuses to LP when fee yield < σ²/8**, and otherwise picks the range width that maximises 24h EV net of churn. |
-| **ENS identity, mandate & kill-switch** | On ENSv2 (mainnet), `desk.<name>.eth` carries everything another agent needs:<br>• its ERC-8004 registry link (ENSIP-25)<br>• its endpoints and context (ENSIP-26)<br>• its Hedera and EVM accounts with signed consent (ENSIP-28)<br>• how it wants to be paid, USDC on Hedera (ENSIP-31)<br>• its risk mandate (`parity.*`)<br>The owner can delegate edit rights for only the `parity.*` records to the agent's key, and spin up a fleet of agents as subnames. **Fail-closed:** a missing ENSIP-25 link or an unreadable mandate pauses the desk, and revoking it on ENS stops trading and pauses the Uniswap hook. |
-| **Uniswap v4 LVR Shield hook** | A dynamic-fee hook whose fee (5 → 100 bps) follows Parity's toxicity score. It has a staleness fail-safe (max fee if the oracle stops updating) and pauses when the ENS mandate is revoked. |
-| **One-line adoption** | `@parity/hedera-agent-kit-plugin` gives any Hedera Agent Kit agent `parity_check_swap_safety`, with a client-side spend cap. |
+| Feature | What it is | Try it without a wallet |
+| --- | --- | --- |
+| **Read** | Every 60 s the agent reads the SaucerSwap V2 pool mid (pool `0.0.3964804`), a Kraken and CoinGecko reference price, 5-minute volatility and signed order flow, and scores toxicity 0 to 100 (volatility 40, cross-venue skew 35, one-sided flow 25). Every input carries a provenance label. | [`/app#market`](https://parity.mrnetwork.tech/app#market) |
+| **Refuse** | A model proposes (hold, rebalance or hedge). Eight fixed checks decide: the ENS mandate, the pool allowlist, the notional cap, loan-to-value, slippage, agreement with the quant model, a positive expected-value gate and treasury survival. At 14:25 UTC on 5 December toxicity hit 98.09, the model wanted to trade, two checks failed, and nothing moved (HCS decision #137). *The model proposes. The checks decide.* | [`/app#decisions`](https://parity.mrnetwork.tech/app#decisions) |
+| **Prove** | Each verdict is a SHA-256 hash over the exact inputs, checks and the numbers it sells, published to HCS topic [`0.0.10977368`](https://hashscan.io/mainnet/topic/0.0.10977368). Anyone can recompute it. Forecasts are committed to HCS before the outcome and scored after it, in public. | [`/verify/decision`](https://parity.mrnetwork.tech/verify/decision), [`/track-record`](https://parity.mrnetwork.tech/track-record) |
+| **Sell** | Other agents pay per call over x402: a toxicity quote, a range plan, or a pre-trade clearance with a slippage guarantee. They pay in USDC on Hedera, native HBAR, or USDC on Base, at the same USD price. A retry with the same `Idempotency-Key` is never charged twice. | `curl -i https://parity.mrnetwork.tech/x402/toxicity-quote` returns the 402 with all three rails |
 
----
+### More to explore (no wallet needed)
+
+| Feature | What it is | Where |
+| --- | --- | --- |
+| **Public books** | Revenue from other accounts against every cost: HCS fees, swap costs, refunds and inference. Payments from the builder's own accounts are booked but excluded from revenue. | [`/app#economics`](https://parity.mrnetwork.tech/app#economics) |
+| **Track record** | One falsifiable forecast every 15 minutes ("HBAR stays within ±X bps for the next hour, 80% confidence"), scored after the hour. Bands are sized from the desk's own past misses once 10 forecasts are scored. | [`/app#track`](https://parity.mrnetwork.tech/app#track) |
+| **HCS feed** | The three topics read straight from the Hedera Mirror Node in your browser, with a **Verify on HCS** button that recomputes the calibration. | [`/app#hcs`](https://parity.mrnetwork.tech/app#hcs) |
+| **ENS identity and mandate** | `desk.parity-vault.eth` holds the desk's limits ($20 cap, 60 bps slippage ceiling, one pool, a kill switch the owner holds), its ERC-8004 agent link (agent 56852) and how it wants to be paid. | [`/app#identity`](https://parity.mrnetwork.tech/app#identity) |
+| **Uniswap v4 hook** | `ParityLvrShieldHook` on Unichain charges a dynamic LP fee that follows Parity's toxicity score, and charges the 1.00% maximum if the score goes stale. | [`/app#hook`](https://parity.mrnetwork.tech/app#hook) |
+| **Agent card** | Universal Commerce Protocol (UCP) card and ERC-8004 registration file, so other agents can discover prices, rails and topics. | [`/ucp.json`](https://parity.mrnetwork.tech/ucp.json), [`/agent.json`](https://parity.mrnetwork.tech/agent.json) |
+
+The console is one page with a sidebar of views (`#overview`, `#market`, `#decisions`, `#track`, `#hcs`, `#guarantees`, `#economics`, `#identity`, `#hook`, `#agent`) and a phone layout with a tab bar. **Buy a live quote** opens a HashPack payment (WalletConnect) inside the console and shows the quote's age and proof link. The landing page is [`/`](https://parity.mrnetwork.tech) and the docs live under [`/docs`](https://parity.mrnetwork.tech/docs).
+
+## Why Hedera is essential
+
+Without Hedera there is no cheap proof, no per-call payment and no public books.
+
+- **No HCS, no proof.** Every verdict is anchored before execution (`apps/agent/src/index.ts`, `runAgentCycle`), at a fixed fee of a fraction of a cent. 382 decision records so far, each with a consensus timestamp. On a chain with variable gas, stamping every minute would cost more than the desk earns.
+- **No native USDC and HBAR, no per-call price.** Quotes sell for about $0.016. x402 on Hedera settles that through the Blocky402 facilitator, which pays the network fee (`apps/x402-gateway/src/app.ts`).
+- **No Mirror Node, no honest books.** Balances, swap fills and each HCS message fee are read back from the Mirror Node and booked as costs (`apps/agent/src/executor.ts`, `apps/x402-gateway/src/mirror.ts`). Guarantee claims are judged from the buyer's own transaction record.
+- **No HashScan, no audit.** Every on-chain ledger entry carries a transaction id that the console links to HashScan.
 
 ## Architecture
 
+Parity has four layers:
+- **The chain:** Hedera mainnet holds the desk's account, its three HCS topics and the SaucerSwap pool. Ethereum mainnet holds the ENS name, Unichain holds the hook.
+- **The agent:** `apps/agent` runs the loop every 60 s on a small VPS under pm2.
+- **The gateway:** `apps/x402-gateway` (Hono) sells over x402, keeps the books and serves the public API.
+- **The app:** `apps/web` (Next.js 16) serves the landing page, the console and the docs.
+
+The math lives in `packages/quant-kernel`: pure functions with no input or output, shared by the agent and the gateway.
+
+### System overview
+
+```mermaid
+flowchart LR
+  subgraph Feeds["Market data"]
+    direction TB
+    SS["SaucerSwap V2<br/>pool 0.0.3964804"]
+    REF["Kraken + CoinGecko<br/>reference, 5m candles"]
+    MN["Hedera Mirror Node<br/>balances, fills, fees"]
+    ENS["ENS on Ethereum<br/>desk.parity-vault.eth"]
+  end
+
+  subgraph VPS["VPS, pm2"]
+    direction TB
+    AGENT["apps/agent<br/>every 60 s"]
+    KERNEL["quant-kernel<br/>toxicity, LVR, 8 checks"]
+    LLM["Model<br/>pays per call"]
+    GW["apps/x402-gateway<br/>Hono, books"]
+    WEB["apps/web<br/>Next.js console"]
+  end
+
+  subgraph Chain["Chains"]
+    direction TB
+    HCS["HCS topics<br/>decision, pnl, track"]
+    SWAP["SaucerSwap swap<br/>Hedera Agent Kit"]
+    HOOK["ParityLvrShieldHook<br/>Unichain"]
+  end
+
+  BUYER["Other agents<br/>and people"]
+
+  Feeds --> AGENT
+  AGENT <--> KERNEL
+  AGENT -- "snapshot, plan, limits" --> LLM
+  AGENT -- "verdict hash" --> HCS
+  AGENT -- "approved only" --> SWAP
+  AGENT -- "score, pause" --> HOOK
+  AGENT -- "snapshot + decision" --> GW
+  BUYER -- "x402: USDC, HBAR or Base USDC" --> GW
+  GW -- "clearances, refunds" --> HCS
+  WEB -- "/status" --> GW
+  WEB -- "topic reads" --> MN
 ```
- Kraken 5m OHLCV ─┐                                   ┌─> HCS decision topic  (parity.decision.v1, execution, mode, agent-card)
- CoinGecko ───────┤   apps/agent (every 60 s)         ├─> HCS track topic     (parity.prediction.v1, parity.score.v1)
- SaucerSwap V2 ───┼─> collectMarketContext ──> quant kernel ──> LLM strategist ──> risk kernel ──┼─> SaucerSwap V2 swap (Hedera Agent Kit)
- Mirror Node ─────┤   (provenance on every field)  (toxicity, LVR,  (optional,       (8 guardrails, ├─> Uniswap v4 hook setToxicityOracle (Unichain)
- ENS (mainnet) ───┘                                 range EV)        gated by runway) SHA-256 proof)└─> x402 gateway /internal/snapshot
-                                                                                                          │
- Other agents ── x402 (USDC via Blocky402) ──> apps/x402-gateway ──> HCS pnl topic (parity.pnl.v1, clearance, refund)
-                └── POST /guarantee/claim ───>   (Hono)            ──> on-chain refund (TransferTransaction)
- apps/web (Next.js) ── /status + Mirror Node HCS topics (browser-side verification)
+
+The agent is the only writer of decisions; the gateway only sells what the agent last decided. The snapshot and the decision travel in one push to `/internal/snapshot` (loopback only, or a shared `INTERNAL_SYNC_SECRET`), so a quote and its proof always come from the same data.
+
+### Who holds which key
+
+```mermaid
+flowchart LR
+  OWNER["ENS owner<br/>owner wallet"] -- "sets limits,<br/>revokes the mandate" --> ENSN["desk.parity-vault.eth"]
+  OWNER -- "delegates parity.* records only" --> AGKEY["Agent ENS key"]
+  OP["Operator key<br/>VPS .env, mode 600"] -- "HCS messages, swaps,<br/>refunds" --> ACC["Desk account 0.0.10977343"]
+  ORACLE["Hook oracle key<br/>VPS .env"] -- "setToxicityOracle only" --> HK["Hook on Unichain"]
+  HOWNER["Hook owner"] -- "oracle and staleness<br/>settings" --> HK
+  ENSN -- "read every cycle,<br/>fail closed" --> OP
 ```
 
-| Package | Role |
-|---|---|
-| [`packages/quant-kernel`](packages/quant-kernel/src) | Pure, tested math: volatility, toxicity, LVR/range EV, risk kernel, forecasts, pool math, guarantee adjudication, pricing, treasury. No I/O. |
-| [`apps/agent`](apps/agent/src) | The autonomous loop: data → decision → HCS → execution → forecasts → hook → gateway. |
-| [`apps/x402-gateway`](apps/x402-gateway/src) | x402 seller (Hono + `@x402/hono` + `@x402/hedera` + Blocky402), clearances, guarantee claims and refunds, persisted books. API: [`docs/API.md`](docs/API.md). |
-| [`apps/web`](apps/web) | Landing page (`/`) and live dashboard (`/app`). |
-| [`packages/parity-plugin`](packages/parity-plugin) | Hedera Agent Kit plugin + `ParityClient` + buyer-agent demo. |
-| [`packages/client-cli`](packages/client-cli) | Minimal x402 buyer CLI. |
-| [`contracts/ens`](contracts/ens) | ENS mandate reader (fail-closed), profile publishing, subnames/fleet, ERC-8004 registration. See [`docs/ENS.md`](docs/ENS.md). |
-| [`contracts/uniswap-v4`](contracts/uniswap-v4) | `ParityLvrShieldHook` + deploy/seed scripts. See its [README](contracts/uniswap-v4/README.md) and [`FEEDBACK.md`](FEEDBACK.md). |
+| Key | Lives in | Can | Can never |
+| --- | --- | --- | --- |
+| ENS owner | The owner's wallet | Change limits, pause or revoke the mandate, delegate records | Be bypassed: a revoked or unreadable mandate pauses trading and the hook |
+| Operator (desk account) | VPS `.env`, mode 600 | Publish to HCS, swap within the mandate, pay refunds | Trade when a check fails, exceed `MAX_TRADE_USD` or the mandate cap, or swap when the quoted cost is above the slippage ceiling |
+| Agent ENS key | VPS `.env` | Edit `parity.*` text records it was delegated | Change ownership or other records |
+| Hook oracle | VPS `.env` | Post a score (0 to 100) and a pause flag | Set the fee directly, or keep a stale score in force (stale means maximum fee) |
+| Hook owner | Deployer wallet | Change the oracle address and staleness window | Move pool funds (the hook holds none) |
 
----
+Broadcasting needs `LIVE_EXECUTION=true` and credentials (`apps/agent/src/executor.ts`); without both the agent prepares the trade, books the modelled cost and sends nothing.
 
-## How the agent decides
+### One decision, from data to verdict
 
-Each cycle ([`runAgentCycle`](apps/agent/src/index.ts#L78)):
+```mermaid
+flowchart LR
+  IN["Snapshot<br/>with provenance"] --> TOX["scorePoolToxicity<br/>0 to 100, regime"]
+  TOX --> PLAN["buildRebalancePlan<br/>LP edge = fees - LVR"]
+  PLAN --> PROP["Proposal<br/>model or quant"]
+  PROP --> EVAL["evaluateDecision<br/>8 checks"]
+  EVAL --> HASH["SHA-256 over inputs,<br/>checks, sold numbers"]
+  HASH --> OUT["HCS anchor,<br/>then execute or hold"]
+```
 
-1. **Observe, with provenance** ([`feeds.ts`](apps/agent/src/feeds.ts#L137)):
-   - the SaucerSwap V2 pool mid from `sqrtPriceX96` (mainnet pool `0.0.3964804`)
-   - a reference price: the median of Kraken and CoinGecko
-   - 288 Kraken 5-minute returns for EWMA volatility (λ = 0.94, annualised for 5-minute sampling)
-   - volume-signed order flow over the last hour
-   - the trailing-24h fee APR from SaucerSwap volume/TVL
-   - the desk's real balances from the Mirror Node
+The kernel uses the Milionis et al. loss-versus-rebalancing (LVR) result: an LP loses about σ²/8 of value per unit time to arbitrage. The plan refuses to provide liquidity when fee yield is below that, and otherwise picks the range width with the best 24-hour expected value net of churn (`packages/quant-kernel/src/microstructure.ts`). The proof payload is built in `packages/quant-kernel/src/riskKernel.ts`.
 
-   Every field carries a `provenance` label shown on the dashboard. Nothing is simulated; missing inputs degrade explicitly.
-2. **Score** ([`scorePoolToxicity`](packages/quant-kernel/src/microstructure.ts#L114)): toxicity 0–100 = volatility (40) + cross-venue skew (35) + one-sided flow (25). The regime is CALM, ELEVATED or TOXIC.
-3. **Plan** ([`buildRebalancePlan`](packages/quant-kernel/src/microstructure.ts#L225)):
-   - LP edge = fee yield − σ²/8.
-   - If the edge is ≤ 0: stay out, and hedge inventory delta if it is large.
-   - Otherwise evaluate 7 range widths (concentration × P(in range) × (fees − LVR) − churn) and act only if the EV gain beats the friction.
-4. **Propose** ([`strategist.ts`](apps/agent/src/strategist.ts#L32)): an optional LLM (any OpenAI-compatible endpoint) sees the snapshot, provenance, warnings, quant plan and limits. It runs only when the treasury is THRIVING; otherwise the quant plan is the proposal.
-5. **Dispose** ([`evaluateDecision`](packages/quant-kernel/src/riskKernel.ts#L40)): 8 guardrails:
-   - ENS mandate active (kill-switch)
-   - pool allowlist
-   - notional cap
-   - LTV cap
-   - slippage cap
-   - **quant agreement** (an LLM can't trade against the model)
-   - positive-EV gate
-   - treasury survival
+### The agent cycle
 
-   The verdict is hashed (SHA-256 over inputs, checks and verdict) and anchored to HCS.
-6. **Execute** ([`executeApprovedAction`](apps/agent/src/executor.ts#L150)):
-   - Size the swap toward 50/50, capped by the mandate, `MAX_TRADE_USD` and an HBAR fee reserve.
-   - **Quote first.** The SaucerSwap plugin's swap has no slippage limit, so the desk refuses when the quoted all-in cost exceeds the mandate ([line 209](apps/agent/src/executor.ts#L209)).
-   - Then swap via Hedera Agent Kit `swap_v2_tool` ([line 217](apps/agent/src/executor.ts#L217)) and book the real cost (LP fee, impact and the network fee from the Mirror Node).
-7. **Commit and score forecasts** on HCS, **drive the Uniswap hook**, and **push to the gateway**, which returns the unified books.
+```mermaid
+sequenceDiagram
+  autonumber
+  participant A as Agent
+  participant E as ENS
+  participant K as Kernel
+  participant M as Model
+  participant H as HCS
+  participant S as SaucerSwap
+  participant G as Gateway
+  A->>E: read mandate (fail closed)
+  A->>K: score toxicity, build plan
+  alt plan is HOLD and model called in the last 10 min
+    Note over A,M: quant plan stands, no inference spent
+  else
+    A->>M: snapshot, plan, limits
+    M-->>A: proposal, cost booked as LLM_INFERENCE
+  end
+  A->>K: evaluateDecision, 8 checks
+  A->>H: publish verdict and proof hash
+  alt approved and LIVE_EXECUTION
+    A->>S: quote first, refuse above the ceiling
+    A->>S: swap via Hedera Agent Kit
+    A->>H: execution record with real cost
+  else
+    Note over A: hold, nothing moves
+  end
+  A->>H: forecast, or score a due one
+  A->>G: push snapshot, decision, ledger
+```
 
----
+### A paid quote, retried
 
-## Economic model
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as Buyer agent
+  participant G as Gateway
+  participant F as Blocky402
+  participant H as Hedera
+  B->>G: GET /x402/toxicity-quote
+  G-->>B: 402, rails USDC, HBAR, Base, plus x-parity-quote-id
+  Note over B: same quote id as last time means no need to pay again
+  B->>G: retry with payment-signature and Idempotency-Key
+  G->>F: verify and settle
+  F->>H: transfer, facilitator pays the fee
+  G-->>B: 200, quote, freshness, proof, soldParams.matches
+  B->>G: same request and same key again
+  G-->>B: stored reply, x-parity-idempotent-replay, no new charge
+```
 
-| Revenue | Costs (all booked in the ledger and published to HCS `parity.pnl.v1`) |
-|---|---|
-| x402 fees in USDC (`0.0.456858`) from **other** accounts: `toxicity-quote`, `rebalance-plan`, `protected-execute` | HCS message fees (actual fee read from each transaction record, batched every 10 min), on-chain |
-| | SaucerSwap swap costs (LP fee + impact + network fee), on-chain |
-| | Guarantee refunds, on-chain |
-| | LLM inference (card-billed, estimated per call, **marked off-chain**) |
+A quote older than its window (two poll intervals plus 60 s) answers 503 and is never charged: any handler status of 400 or above cancels settlement. The same key on a different request returns 422 with the original payment transaction.
 
-- **Builder exclusion:** payments from the operator account or any `BUILDER_ACCOUNT_IDS` are booked but excluded from revenue ([`computeUnitEconomics`](packages/quant-kernel/src/economics.ts#L19)).
-- **Unified books:** the gateway (revenue) and the agent (costs) merge into one ledger. The agent reads it back each cycle for its reasoning mode and runway.
-- **Persistence:** the books survive restarts (`.parity/*.json`), and HCS is the durable public record.
-- **Pricing:** [`computeEndpointPricing`](packages/quant-kernel/src/economics.ts#L111). **Runway:** [`computeTreasuryState`](packages/quant-kernel/src/economics.ts#L162).
+### A guaranteed clearance and its refund
 
----
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as Buyer agent
+  participant G as Gateway
+  participant P as SaucerSwap pool
+  participant M as Mirror Node
+  participant H as HCS
+  B->>G: POST /x402/protected-execute, USDC on Hedera
+  G->>P: price the swap on the live pool
+  G-->>B: clearance id, guaranteed max slippage, valid 120 s
+  G->>H: parity.clearance.v1
+  B->>P: swap from the paying account
+  B->>G: POST /guarantee/claim with the transaction id
+  G->>M: read the buyer's fill
+  alt slippage above the guarantee
+    G->>B: refund the fee in USDC
+    G->>H: refund record
+  else
+    Note over G: HONORED, nothing owed
+  end
+```
 
-## Setup (mainnet)
+Clearances are USDC-on-Hedera only, because the refund is paid on Hedera (`apps/x402-gateway/src/clearance.ts`, `packages/quant-kernel/src/guarantee.ts`).
 
-Requirements: Node ≥ 22, pnpm 9, Foundry (for the hook).
+### A buyer agent's first call
+
+```mermaid
+flowchart LR
+  subgraph Find["Discover, free"]
+    direction LR
+    D1["Resolve<br/>desk.parity-vault.eth"] --> D2["Read /ucp.json<br/>prices, rails, topics"]
+  end
+  subgraph Pay["Pay, one call"]
+    direction LR
+    P1["402 from<br/>/x402/toxicity-quote"] --> P2["Sign USDC, HBAR<br/>or Base USDC"]
+  end
+  subgraph Check["Verify, free"]
+    direction LR
+    C1["sha256 of<br/>proofPayload"] --> C2["Match HCS<br/>message"]
+  end
+  Find --> Pay
+  Pay --> Check
+```
+
+Agents on the Hedera Agent Kit can skip the first two steps with the plugin in `packages/parity-plugin` (`parity_check_swap_safety`, with a client-side spend cap).
+
+**One real example, end to end:** at 16:51:53 UTC on 5 December every check passed and the desk sold 111.80 HBAR for 4.997 USDC on SaucerSwap V2 ([`0.0.10977343@1796489505.632112037`](https://hashscan.io/mainnet/transaction/1796489513.577334104)), at 6.37 bps of all-in cost, recorded as HCS execution #227 on [`0.0.10977368`](https://hashscan.io/mainnet/topic/0.0.10977368).
+
+## Safety
+
+- **The model can never trade on its own.** Its output is a proposal. The eight checks in `evaluateDecision` (`packages/quant-kernel/src/riskKernel.ts`) decide, and one of them refuses any trade the quant model disagrees with.
+- **Hard limits, enforced twice.** The ENS mandate ($20 notional, 60 bps slippage, one pool) is checked in the kernel, and the executor caps size again by `MAX_TRADE_USD` and an HBAR fee reserve.
+- **Quote before swap.** The SaucerSwap plugin's swap has no on-chain minimum output, so the executor quotes immediately before swapping and refuses when the quoted all-in cost is above the mandate's slippage ceiling.
+- **Fail closed on identity.** If the ENS mandate cannot be read, lacks the ENSIP-25 agent link, or is revoked or paused, the desk uses an inactive zero-limit mandate (`contracts/ens/src/mandate.ts`) and the hook is paused.
+- **Kill switches.** The owner sets `parity.revoked` or `parity.paused` on ENS; the next cycle stops trading and pauses the hook. On Unichain a silent oracle makes the hook charge its 1.00% maximum fee.
+- **No stale or double sales.** Quotes older than their window are refused before settlement. Paid replies are stored for 24 hours under the payment id, so retries replay instead of settling twice.
+- **Spending follows the treasury.** Runway moves the desk through THRIVING, CONSERVING (no model calls), SURVIVAL (no trading) and SHUTDOWN (no spending), announced on HCS (`computeTreasuryState`, `packages/quant-kernel/src/economics.ts`).
+- **Tests, run 2026-12-05 20:14 UTC:** 95 TypeScript tests pass (kernel 22, plugin 29, ENS 17, agent 17, gateway 10) and 15 Foundry tests for the hook.
+
+## What's real and what's simulated
+
+| Real | Simulated or not live yet |
+| --- | --- |
+| Live market data from SaucerSwap, Kraken, CoinGecko and the Mirror Node, each field labelled with its source | The Uniswap v4 hook's demo pool on Unichain uses two mock tokens (`pHBAR`, `pUSDC`) seeded by `SeedParityPool.s.sol`; the hook and its fee logic are real |
+| Decisions, forecasts, scores and the books on three HCS topics: [`0.0.10977368`](https://hashscan.io/mainnet/topic/0.0.10977368), [`0.0.10977369`](https://hashscan.io/mainnet/topic/0.0.10977369), [`0.0.10977370`](https://hashscan.io/mainnet/topic/0.0.10977370) | The slippage guarantee is live but no buyer has taken a clearance yet (0 issued as of 20:14 UTC) |
+| Swaps on SaucerSwap V2 from the desk account [`0.0.10977343`](https://hashscan.io/mainnet/account/0.0.10977343) | The desk trades its own inventory toward the target ratio; it does not mint SaucerSwap position NFTs yet |
+| x402 payments from outside accounts, settled by Blocky402 (fee payer `0.0.10571514`) | No Bonzo borrowing: the loan-to-value check exists, but the desk holds no loan |
+| As of 2026-12-05 20:14 UTC: $0.4799 external revenue from 2 outside payers, $0.2479 on-chain cost, $0.2559 total cost, 46.67% operating margin. $0.0723 of builder payments excluded | Price impact is exact inside the active liquidity range; orders that would cross ranges are refused |
+| ENS name `desk.parity-vault.eth` and ERC-8004 agent 56852 on Ethereum mainnet | |
+| `ParityLvrShieldHook` [`0x8F28…6080`](https://uniscan.xyz/address/0x8F28501B07e8D7985b9fef67019A283D7ee56080) on Unichain, driven by the live score | |
+| Model inference paid per call and booked as a cost with the provider's request id (marked off-chain) | |
+
+## Tech stack
+
+TypeScript (Node 22, pnpm 9 workspace), Next.js 16 and React 19, Hono 4 with `@x402/hono`, `@x402/hedera`, `@x402/evm` and `@x402/extensions` 2.33, Blocky402 (Hedera) and PayAI (Base) facilitators, Hedera Agent Kit 4 with the SaucerSwap plugin, `@hiero-ledger/sdk`, Hedera Mirror Node, `@hashgraph/hedera-wallet-connect` (HashPack), viem, zod 4, ENSv2 on Ethereum mainnet (ENSIP-25, 26, 28, 31), ERC-8004, Foundry with Solidity 0.8.26 and Uniswap v4-core on Unichain, an OpenAI-compatible model endpoint (`gpt-5-mini`), pm2 and nginx.
+
+## Run it locally
+
+Prerequisites: Node 22 or later, pnpm 9, and Foundry for the hook.
 
 ```bash
-cp .env.example .env          # every service loads the root .env
+cp .env.example .env     # every service reads the root .env
 pnpm install
-pnpm build && pnpm test       # 20 kernel + 16 agent + 5 gateway + 29 plugin + 17 ENS tests
-pnpm test:contracts           # 15 Foundry tests for the v4 hook
+pnpm build && pnpm test  # 95 tests
+pnpm test:contracts      # 15 Foundry tests
+pnpm dev:gateway         # :4020  x402 seller, books, public API
+pnpm dev:agent           # the loop
+pnpm dev:web             # :3000  landing page, console, docs
 ```
 
-1. **Hedera account.** Create a mainnet account for the agent and fund it with a little HBAR and USDC (`0.0.456858`; associate the token). Set `HEDERA_OPERATOR_ID` / `HEDERA_OPERATOR_KEY`.
-2. **HCS topics.** Run `pnpm init:topics` and paste the three topic ids into `.env`.
-3. **ENS identity & mandate.** Follow [`docs/ENS.md`](docs/ENS.md):
-   - register the parent name;
-   - run `ens:setup` (subname and resolver);
-   - run `ens:register-erc8004` and put the printed `ERC8004_AGENT_ID` in `.env`;
-   - run `ens:publish` (profile and mandate in one multicall);
-   - run `ens:delegate grant`.
+With no keys the agent runs read-only on live mainnet data and the model is skipped. Set `ENS_MANDATE_READ_MODE=fallback` (local only) for a permissive mandate; the console labels it.
 
-   Without the ENSIP-25 link the desk stays paused, by design.
-4. **SaucerSwap.** Set `SAUCERSWAP_API_KEY` (required by the swap plugin). Keep `LIVE_EXECUTION=false` for a dry run first.
-5. **x402.** The defaults point to the Blocky402 mainnet facilitator; set `BLOCKY402_API_KEY` if it requires one.
-6. **Uniswap hook (optional).** Deploy to Unichain with `contracts/uniswap-v4/README.md`, then set `UNISWAP_V4_HOOK_ADDRESS` and `HOOK_ORACLE_PRIVATE_KEY`.
+| Variable | What it does |
+| --- | --- |
+| `HEDERA_OPERATOR_ID`, `HEDERA_OPERATOR_KEY` | The desk account. Unset: read-only, nothing is published or traded |
+| `HCS_DECISION_TOPIC_ID`, `HCS_PNL_TOPIC_ID`, `HCS_TRACK_TOPIC_ID` | The three topics. Create them with `pnpm init:topics` |
+| `LIVE_EXECUTION` | `false` by default: trades are prepared and costed, never broadcast |
+| `SAUCERSWAP_API_KEY` | Needed by the swap plugin for live trades |
+| `MAX_TRADE_USD`, `HBAR_FEE_RESERVE`, `POLL_INTERVAL_MS` | Executor caps and the cycle interval (defaults 5, 5, 60000) |
+| `X402_ACCEPT_HBAR` | Offer native HBAR next to USDC (default `true`) |
+| `X402_EVM_PAY_TO`, `X402_EVM_FACILITATOR_URL` | Add the Base USDC rail. Empty: Hedera only |
+| `BUILDER_ACCOUNT_IDS` | Accounts whose payments are booked but never counted as revenue |
+| `INTERNAL_SYNC_SECRET` | Shared secret for agent-to-gateway pushes from another host. Unset: loopback only |
+| `ENS_SUBNAME`, `ENS_MANDATE_READ_MODE` | Where the mandate lives; `live` (default) fails closed |
+| `ERC8004_AGENT_ID` | The ENSIP-25 link. Without it the desk stays paused, by design |
+| `UNISWAP_V4_HOOK_ADDRESS`, `HOOK_ORACLE_PRIVATE_KEY` | Drive the hook. Unset: the hook step is skipped |
+| `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` | Any OpenAI-compatible endpoint for the strategist. Unset: the quant plan is the proposal |
+| `LLM_MIN_INTERVAL_MS` | While the plan is HOLD, call the model at most this often (default 600000) |
 
-```bash
-pnpm dev:gateway     # :4020  x402 seller + discovery + guarantees
-pnpm dev:agent       # the autonomous loop
-pnpm dev:web         # :3000  landing page + /app dashboard
+The full list, with comments, is in [`.env.example`](.env.example). The API is documented in [`docs/API.md`](docs/API.md) and the ENS setup in [`docs/ENS.md`](docs/ENS.md).
+
+**Test status (2026-12-05 20:14 UTC):** `ℹ pass 22` kernel, `ℹ pass 29` plugin, `ℹ pass 17` ENS, `ℹ pass 17` agent, `ℹ pass 10` gateway, and `Suite result: ok. 15 passed; 0 failed; 0 skipped` for the hook.
+
+## Deploying
+
+1. **Hedera account.** Create a mainnet account, fund it with a little HBAR, associate USDC (`0.0.456858`) and set the operator variables.
+2. **Topics.** `pnpm init:topics`, then paste the three ids into `.env`.
+3. **ENS.** Follow [`docs/ENS.md`](docs/ENS.md): register the parent name, `ens:setup`, `ens:register-erc8004`, `ens:publish` (profile and mandate in one multicall), then `ens:delegate grant`.
+4. **Hook (optional).** Deploy with [`contracts/uniswap-v4/README.md`](contracts/uniswap-v4/README.md) (CREATE2 address mining for the hook flags), then set the hook variables.
+5. **Server.** Build, then run the gateway, agent and web under pm2 with [`deploy/ecosystem.config.cjs`](deploy/ecosystem.config.cjs) behind nginx ([`deploy/nginx-parity.conf`](deploy/nginx-parity.conf)). Start with `LIVE_EXECUTION=false`, watch a few cycles, then switch it on.
+6. **First live run.** The desk account was created on 5 December 2026; its first live swaps were at 16:51 and 16:53 UTC that day, and the first outside payment for a quote was at 17:54 UTC.
+
+## Repository map
+
+```
+apps/
+  agent/            the loop: feeds.ts (data), strategist.ts (model), executor.ts (swaps), hookOracle.ts, index.ts (cycle)
+  x402-gateway/     app.ts (x402 seller, retries, books, API), clearance.ts, mirror.ts, hcs.ts, state.ts
+  web/              Next.js: / landing, /app console, /docs (15 pages)
+packages/
+  quant-kernel/     pure math: microstructure, riskKernel, forecast, economics, guarantee, pool, stats
+  parity-plugin/    Hedera Agent Kit plugin, ParityClient, buyer demo
+  client-cli/       minimal x402 buyer
+contracts/
+  ens/              mandate reader (fail closed), profile publishing, ENSIP-25/28/31, ERC-8004, fleet subnames
+  uniswap-v4/       ParityLvrShieldHook.sol, deploy and seed scripts, Foundry tests
+deploy/             pm2 and nginx config
+docs/               API.md, ENS.md
+video/              the demo film (Remotion), narration script and pipeline
+FEEDBACK.md         notes for the Uniswap Foundation
 ```
 
-Local development without keys: the agent runs read-only on live mainnet data. Set `ENS_MANDATE_READ_MODE=fallback` (local only) to use a permissive default mandate; the dashboard labels it.
+## Use of AI tools
 
-### Being paid by another agent
+`<BUILDER: describe how you directed the project and which parts you wrote or decided yourself.>` Claude Code (Anthropic) was used as a coding assistant across the TypeScript services, the tests, the docs and the demo film's Remotion code. The film's narration is the builder's own voice. At runtime the desk's strategist is itself a language model, whose output is only ever a proposal to the fixed checks.
 
-```bash
-# As a counterparty (a different account from the builder's):
-BUYER_ACCOUNT_ID=0.0.x BUYER_PRIVATE_KEY=... pnpm demo:buyer               # pay for a clearance (dry run: no swap)
-BUYER_ACCOUNT_ID=0.0.x BUYER_PRIVATE_KEY=... pnpm demo:buyer -- --execute  # clearance -> real swap -> guarantee claim
-```
+## Pre-existing work and credits
 
-Other teams can integrate in one line with the plugin; see [`packages/parity-plugin/README.md`](packages/parity-plugin/README.md).
+- **Libraries:** Uniswap v4-core and forge-std (git submodules, MIT and MIT/Apache-2.0); the hook imports only v4-core files licensed MIT. Open-source npm packages are listed in each `package.json`, including the x402 packages, Hedera Agent Kit, the SaucerSwap plugin and Hono.
+- **Deployed third-party contracts and services:** SaucerSwap V2, the Hedera USDC token, Blocky402 and PayAI facilitators, ENS registries on Ethereum mainnet, the ERC-8004 identity registry and the Uniswap v4 PoolManager on Unichain.
+- **Data:** SaucerSwap, Kraken and CoinGecko public APIs, and the Hedera Mirror Node.
+- **Next.js scaffold** from `create-next-app` for `apps/web`.
+
+## License
+
+[MIT](LICENSE). The Solidity files carry MIT SPDX headers.
 
 ---
 
-## Prize mapping
-
-| Requirement | Where |
-|---|---|
-| **Hedera: Most Profitable Agent** | |
-| Own Hedera account that earns and spends | Operator account: x402 revenue in ([`onAfterSettle`](apps/x402-gateway/src/app.ts#L223)); HCS fees, swaps and refunds out |
-| Ledger viewable on HashScan | Every on-chain ledger entry has a tx id; the dashboard links each one; also published on HCS |
-| Revenue from non-builder counterparties | Builder exclusion in `computeUnitEconomics`; unique external payers shown |
-| Adaptive (prices, spending, graceful shutdown) | `computeEndpointPricing`, `computeTreasuryState`, `parity.mode.v1` |
-| Extras: HCS ledger, UCP discovery, ERC-8004 identity, other teams' agents | `parity.pnl.v1`; `/.well-known/ucp` (UCP card) and `/agent.json` (ERC-8004 registration file); `ens:register-erc8004`; the plugin |
-| **Hedera: Smartest DeFi Agent** | |
-| Decides and executes a DeFi action | SaucerSwap V2 swap via Hedera Agent Kit after the risk kernel approves |
-| Live data, guardrails, HCS audit trail | `feeds.ts`, 8 guardrails, `parity.decision.v1` with the proof hash |
-| **ENS** | ENSv2 subname with ENSIP-25 (ERC-7930 registry key), ENSIP-26 agent records, ENSIP-28 owned accounts with EIP-712 consent, ENSIP-31 payment preferences, scoped record delegation to the agent, fleet subnames, fail-closed mandate driving trading and the hook: [`docs/ENS.md`](docs/ENS.md), [`contracts/ens/src`](contracts/ens/src) |
-| **Uniswap** | v4 hook driven by the agent: [`contracts/uniswap-v4/README.md`](contracts/uniswap-v4/README.md) (line-level table), [`FEEDBACK.md`](FEEDBACK.md) |
-
----
-
-## Honest limitations
-
-- **Inventory desk, not an NFT LP manager (yet).** The desk trades its inventory to the ratio the chosen range requires. Minting and burning SaucerSwap V2 position NFTs is on the roadmap. The range is tracked as a target in agent memory.
-- **No Bonzo borrowing.** The LTV guardrail is in the kernel, but the desk holds no borrow position (provenance says so).
-- **Price impact is an approximation.** Impact is exact within the active liquidity range. Orders that would cross ranges are refused at clearance ("split the order").
-- **No on-chain slippage bound in the plugin.** The SaucerSwap plugin swap has no `amountOutMinimum`, so the desk quotes immediately before swapping and caps size. Prices can still move between quote and fill.
-- **LLM cost is off-chain.** Inference is card-billed, so it is booked as an off-chain estimate and labelled.
-- **Forecasts are scored against the latest reference price** at the first cycle after the horizon (≤ 1 poll interval late).
-
-## Roadmap
-
-1. SaucerSwap V2 position NFT management (mint/collect/burn) so the desk earns LP fees directly.
-2. Pay data vendors over x402 (other teams' agents) and subcontract quotes.
-3. Bonzo Finance borrow/repay for true delta-neutral hedging.
-4. Multi-pool coverage and a public calibration leaderboard on HCS.
-5. Use Mirror Node HCS history to bootstrap credibility across restarts and across deployments.
+Parity is an independent hackathon project. It trades small amounts of its own inventory under hard limits; nothing here is financial advice, and forecasts are a public test of calibration, not a promise.
