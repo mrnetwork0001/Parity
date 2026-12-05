@@ -8,6 +8,8 @@ export interface AgentConfig {
   operatorId: string;
   operatorKey: string;
   mirrorUrl: string;
+  /** Mirror Node for the Agent Kit and SaucerSwap plugin (swap quotes are contract calls). Defaults to mirrorUrl. */
+  agentKitMirrorUrl: string;
   hcsDecisionTopicId?: string;
   hcsPnlTopicId?: string;
   hcsTrackTopicId?: string;
@@ -48,6 +50,7 @@ export function loadAgentConfig(env: NodeJS.ProcessEnv = process.env): AgentConf
     operatorId: env.HEDERA_OPERATOR_ID ?? "",
     operatorKey: env.HEDERA_OPERATOR_KEY ?? "",
     mirrorUrl: env.HEDERA_MIRROR_URL || preset.mirrorNodeUrl,
+    agentKitMirrorUrl: env.AGENT_KIT_MIRROR_URL || env.HEDERA_MIRROR_URL || preset.mirrorNodeUrl,
     hcsDecisionTopicId: env.HCS_DECISION_TOPIC_ID || undefined,
     hcsPnlTopicId: env.HCS_PNL_TOPIC_ID || undefined,
     hcsTrackTopicId: env.HCS_TRACK_TOPIC_ID || env.HCS_DECISION_TOPIC_ID || undefined,
