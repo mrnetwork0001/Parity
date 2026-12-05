@@ -1,4 +1,5 @@
-import { Client, PrivateKey, TopicCreateTransaction } from "@hiero-ledger/sdk";
+import { PrivateKey, TopicCreateTransaction } from "@hiero-ledger/sdk";
+import { createHederaClient, hederaTransport } from "../hederaClient.js";
 
 function parseKey(raw: string): PrivateKey {
   const trimmed = raw.trim();
@@ -18,11 +19,18 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const client = network === "mainnet" ? Client.forMainnet() : Client.forTestnet();
-  client.setOperator(operatorId, parseKey(operatorKey));
+  const client = createHederaClient(network);
+  console.log(`[parity-init-topics] ${network} via ${hederaTransport() === "web" ? "gRPC-web (HTTPS :443)" : "gRPC"}`);
+  const key = parseKey(operatorKey);
+  client.setOperator(operatorId, key);
+  // Be patient with slow or busy nodes: a timeout before submission costs nothing, and retries rotate nodes.
+  client.setMaxAttempts(30);
+  client.setRequestTimeout(120_000);
 
+  // Submit key = the operator's key: only the desk can write to its own audit trail and books, so a
+  // reader can trust that every message on these topics came from it. No admin key: topics are immutable.
   const create = async (memo: string): Promise<string> => {
-    const tx = await new TopicCreateTransaction().setTopicMemo(memo).execute(client);
+    const tx = await new TopicCreateTransaction().setTopicMemo(memo).setSubmitKey(key.publicKey).execute(client);
     const receipt = await tx.getReceipt(client);
     return receipt.topicId!.toString();
   };
