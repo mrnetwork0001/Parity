@@ -268,6 +268,14 @@ export function TxRef({ base, tx, onChain = true, head = 14 }: { base: string; t
       </ExtLink>
     );
   }
+  // An EVM transaction hash (x402 paid on Base) links to Basescan.
+  if (onChain !== false && /^0x[0-9a-fA-F]{64}$/.test(tx.trim())) {
+    return (
+      <ExtLink className="mono" href={`https://basescan.org/tx/${tx.trim()}`}>
+        <span title={tx}>{shortHash(tx, head, 6)}</span>
+      </ExtLink>
+    );
+  }
   return (
     <span className="mono muted" title={tx}>
       {shortHash(tx, head, 6)}
@@ -281,6 +289,13 @@ export function AccountRef({ base, id }: { base: string; id: unknown }) {
     return (
       <ExtLink className="mono" href={hashscan.account(base, id)}>
         {id}
+      </ExtLink>
+    );
+  }
+  if (/^0x[0-9a-fA-F]{40}$/.test(id)) {
+    return (
+      <ExtLink className="mono" href={`https://basescan.org/address/${id}`}>
+        <span title={id}>{shortHash(id, 10, 6)}</span>
       </ExtLink>
     );
   }
