@@ -14,6 +14,7 @@ Network default is **Hedera mainnet** (`hedera:mainnet`, USDC `0.0.456858`). Tes
 | GET | `/agent.json`, `/.well-known/agent-registration.json` | ERC-8004 registration file (identity and service endpoints only) |
 | GET | `/status` | `StatusResponse` (see below) — what the dashboard polls |
 | GET | `/track-record` | `{ summary: TrackRecordSummary, predictions: Prediction[], scores: PredictionScore[], topicId, verifyHint }` |
+| GET | `/verify/decision/:hash` | `{ decisionProofHash, algorithm, proofPayload, hcsAnchor, recomputedHash, matches, verifyUrl, trackRecord }`; without `:hash`, the latest decision |
 | GET | `/guarantees` | `{ clearances: Clearance[], stats: GuaranteeStats }` |
 | GET | `/guarantees/:id` | `Clearance` or 404 |
 | POST | `/guarantee/claim` | body `{ clearanceId: string, transactionId: string }` → `GuaranteeClaimResult` (+ `refundTx` when refunded) |
@@ -55,7 +56,7 @@ Prices are dynamic: `pricing.pricesUsd[...]` = base × margin × risk(regime) ×
 
 | Method | Path | Price key | Body / query | Response |
 |---|---|---|---|---|
-| GET | `/x402/toxicity-quote?pair=HBAR-USDC` | `toxicity-quote` | – | `{ provider, quote: ToxicityQuote, trackRecord: TrackRecordSummary, pricing }` |
+| GET | `/x402/toxicity-quote?pair=HBAR-USDC` | `toxicity-quote` | – | `{ quoteId, provider, quote: ToxicityQuote, freshness, provenance, trackRecord, pricing, decisionProofHash, verification }` |
 | POST | `/x402/rebalance-plan` | `rebalance-plan` | `{ positionNotionalUsd?, positionDeltaRatio?, currentTick?, currentTickLower?, currentTickUpper? }` | `{ provider, quote, plan: RebalancePlan }` |
 | POST | `/x402/protected-execute` | `protected-execute` | `{ side: "SELL_HBAR" \| "BUY_HBAR", amountIn: number, maxSlippageBps: number, pair?: "HBAR-USDC", callerAgentId?: string }` | `ProtectedExecuteResponse` |
 

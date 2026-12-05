@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import {
@@ -16,6 +17,7 @@ import {
   evaluateGuaranteeClaim,
   resolveHederaNetwork,
   scorePoolToxicity,
+  viewHbarPool,
   type Clearance,
   type EnsMandate,
   type ExecutionRecord,
@@ -47,6 +49,7 @@ import {
   createInitialState,
   mergeById,
   recomputeDerived,
+  type DecisionAnchor,
   type GatewayState,
   type HookStatus,
 } from "./state.js";
@@ -74,7 +77,20 @@ export interface GatewayOptions {
   maxClearanceNotionalUsd?: number;
   agentPollIntervalMs?: number;
   gasFlushIntervalMs?: number;
+  /** A toxicity quote older than this is not sold (the buyer is not charged). */
+  quoteMaxAgeMs?: number;
 }
+
+/** Snapshot inputs a toxicity quote is computed from; desk-internal ones (inventory, range) are not sold. */
+const QUOTE_INPUTS: Record<string, string> = {
+  saucerSwapPrice: "venuePrice",
+  referencePrice: "referencePrice",
+  volatility: "volatility",
+  orderFlow: "orderFlow",
+  feeApr: "feeApr",
+};
+
+const MAX_DECISION_PROOFS = 2_000;
 
 const RebalancePlanBodySchema = z.object({
   positionNotionalUsd: z.number().positive().max(10_000_000).optional(),
@@ -103,6 +119,7 @@ interface AgentPush {
   ensSource?: string;
   ensProfile?: unknown;
   latestDecision?: RiskDecision;
+  decisionAnchor?: DecisionAnchor | null;
   ledgerEntries?: LedgerEntry[];
   treasury?: TreasuryState;
   predictions?: Prediction[];
@@ -148,6 +165,12 @@ export function createGatewayApp(options: GatewayOptions = {}): {
   const agentPollIntervalMs =
     options.agentPollIntervalMs ?? Number(process.env.POLL_INTERVAL_MS ?? 60_000);
   const gasFlushIntervalMs = options.gasFlushIntervalMs ?? 10 * 60_000;
+  // The agent rescores every poll interval and a cycle takes a while: allow two cycles plus slack.
+  const quoteMaxAgeMs =
+    options.quoteMaxAgeMs ?? Number(process.env.QUOTE_MAX_AGE_MS ?? agentPollIntervalMs * 2 + 60_000);
+  const publicBase = (process.env.X402_GATEWAY_URL ?? "").replace(/\/$/, "");
+  /** Display metadata for the asset, so generic x402 wallets can show "0.0247 USDC" instead of atomic units. */
+  const assetMeta = { name: "USD Coin", symbol: "USDC", decimals: 6, tokenId: preset.x402UsdcTokenId };
   const poolFetcher = options.poolFetcher ?? createSaucerSwapPoolFetcher(preset);
   const mirrorTxFetcher = options.mirrorTxFetcher ?? createMirrorTxFetcher(preset);
 
@@ -242,6 +265,7 @@ export function createGatewayApp(options: GatewayOptions = {}): {
     const headers = (ctx.transportContext as { responseHeaders?: Record<string, string> } | undefined)
       ?.responseHeaders;
     const clearanceId = headers?.["x-parity-clearance-id"];
+    const quoteId = headers?.["x-parity-quote-id"];
     const route = headers?.["x-parity-route"] ?? "x402";
 
     const entry: LedgerEntry = {
@@ -254,7 +278,7 @@ export function createGatewayApp(options: GatewayOptions = {}): {
       txRef: ctx.result.transaction,
       isBuilderWallet,
       onChain: true,
-      note: `${route}${isBuilderWallet ? " (builder wallet, excluded)" : ""}`,
+      note: `${route}${quoteId ? ` ${quoteId}` : ""}${isBuilderWallet ? " (builder wallet, excluded)" : ""}`,
     };
     pushLedger(entry);
 
@@ -290,24 +314,25 @@ export function createGatewayApp(options: GatewayOptions = {}): {
 
   const routes: RoutesConfig = {
     "GET /x402/toxicity-quote": {
-      accepts: { scheme: "exact", payTo: operatorAccountId, price: priceOf("toxicity-quote"), network },
-      description: "Live SaucerSwap V2 LVR toxicity score, safe slippage and dynamic fee, with an on-chain verifiable track record.",
+      accepts: { scheme: "exact", payTo: operatorAccountId, price: priceOf("toxicity-quote"), network, extra: assetMeta },
+      description:
+        "Live SaucerSwap V2 LVR toxicity score, safe slippage, split count and dynamic fee for HBAR/USDC, with its age, validity window and the HCS anchor of the decision proof.",
       mimeType: "application/json",
     },
     "POST /x402/rebalance-plan": {
-      accepts: { scheme: "exact", payTo: operatorAccountId, price: priceOf("rebalance-plan"), network },
+      accepts: { scheme: "exact", payTo: operatorAccountId, price: priceOf("rebalance-plan"), network, extra: assetMeta },
       description: "EV-optimal concentrated-liquidity range (Milionis LVR model), delta-hedge sizing and expected 24h net EV.",
       mimeType: "application/json",
     },
     "POST /x402/protected-execute": {
-      accepts: { scheme: "exact", payTo: operatorAccountId, price: priceOf("protected-execute"), network },
+      accepts: { scheme: "exact", payTo: operatorAccountId, price: priceOf("protected-execute"), network, extra: assetMeta },
       description: "Pre-trade clearance for an HBAR/USDC SaucerSwap swap with a slippage guarantee refunded on-chain if breached.",
       mimeType: "application/json",
     },
   };
 
   const app = new Hono();
-  app.use("*", cors({ origin: "*", exposeHeaders: ["payment-required", "payment-response", "x-parity-clearance-id"] }));
+  app.use("*", cors({ origin: "*", exposeHeaders: ["payment-required", "payment-response", "x-parity-quote-id", "x-parity-clearance-id"] }));
 
   const guaranteeStats = () => {
     const c = state.clearances;
@@ -356,10 +381,12 @@ export function createGatewayApp(options: GatewayOptions = {}): {
       facilitatorUrl,
       network,
       asset: preset.x402UsdcTokenId,
+      assetMeta,
+      verifyUrl: "/verify/decision/{decisionProofHash}",
       endpoints: [
-        { method: "GET", path: "/x402/toxicity-quote", priceUsd: state.pricing.pricesUsd["toxicity-quote"], description: "LVR toxicity score (0-100), regime, safe slippage, split count." },
-        { method: "POST", path: "/x402/rebalance-plan", priceUsd: state.pricing.pricesUsd["rebalance-plan"], description: "EV-optimal CLMM range + delta-hedge plan." },
-        { method: "POST", path: "/x402/protected-execute", priceUsd: state.pricing.pricesUsd["protected-execute"], description: "Guaranteed pre-trade clearance for HBAR/USDC on SaucerSwap V2." },
+        { method: "GET", path: "/x402/toxicity-quote", priceUsd: state.pricing.pricesUsd["toxicity-quote"], description: "LVR toxicity score (0-100), regime, safe slippage, split count, freshness and proof anchor.", responseHeaders: ["payment-response", "x-parity-quote-id"] },
+        { method: "POST", path: "/x402/rebalance-plan", priceUsd: state.pricing.pricesUsd["rebalance-plan"], description: "EV-optimal CLMM range + delta-hedge plan.", responseHeaders: ["payment-response"] },
+        { method: "POST", path: "/x402/protected-execute", priceUsd: state.pricing.pricesUsd["protected-execute"], description: "Guaranteed pre-trade clearance for HBAR/USDC on SaucerSwap V2.", responseHeaders: ["payment-response", "x-parity-clearance-id"] },
       ],
       pricing: state.pricing,
     },
@@ -448,6 +475,53 @@ export function createGatewayApp(options: GatewayOptions = {}): {
         : null,
     })
   );
+
+  // --- decision proof verification --------------------------------------------------------------
+  const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
+  const anchorLinks = (a: DecisionAnchor) => ({
+    ...a,
+    mirrorMessageUrl: `${preset.mirrorNodeUrl}/api/v1/topics/${a.topicId}/messages/${a.sequenceNumber}`,
+    hashscanUrl: a.consensusTimestamp ? `${preset.hashscanBase}/transaction/${a.consensusTimestamp}` : null,
+  });
+  /** Everything a buyer needs to check a decision proof without trusting this server. */
+  const verificationFor = (hash: string) => {
+    const rec = state.decisionProofs.find((p) => p.decisionProofHash === hash);
+    return {
+      decisionProofHash: hash,
+      algorithm: "sha256(proofPayload as UTF-8), hex",
+      proofPayload: rec?.proofPayload ?? null,
+      hcsAnchor: rec?.anchor ? anchorLinks(rec.anchor) : null,
+      howToVerify: [
+        "Recompute sha256 over proofPayload exactly as given; it must equal decisionProofHash.",
+        "Fetch hcsAnchor.mirrorMessageUrl, base64-decode .message: its decisionProofHash must match, and its consensus_timestamp proves when it was published.",
+        "The predictions behind trackRecord are published to trackRecord.topicId; trackRecord.url lists them with their scores.",
+      ],
+      verifyUrl: `${publicBase}/verify/decision/${hash}`,
+      trackRecord: {
+        topicId: topics.track,
+        url: `${publicBase}/track-record`,
+        mirrorUrl: topics.track ? `${preset.mirrorNodeUrl}/api/v1/topics/${topics.track}/messages?order=desc&limit=100` : null,
+      },
+    };
+  };
+
+  app.get("/verify/decision", (c) => c.json(verificationFor(state.latestDecision.decisionProofHash)));
+  app.get("/verify/decision/:hash", (c) => {
+    const hash = c.req.param("hash").toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(hash)) return c.json({ error: "Expected a 64-character hex sha256" }, 400);
+    const v = verificationFor(hash);
+    if (!v.proofPayload && !v.hcsAnchor) {
+      return c.json(
+        {
+          error: "This gateway no longer holds that proof (it keeps the most recent ones). Search the decisions topic instead.",
+          decisionsTopicId: topics.decision,
+          mirrorUrl: topics.decision ? `${preset.mirrorNodeUrl}/api/v1/topics/${topics.decision}/messages?order=desc&limit=100` : null,
+        },
+        404
+      );
+    }
+    return c.json({ ...v, recomputedHash: v.proofPayload ? sha256(v.proofPayload) : null, matches: v.proofPayload ? sha256(v.proofPayload) === hash : null });
+  });
 
   app.get("/guarantees", (c) => c.json({ clearances: state.clearances.slice(-200), stats: guaranteeStats() }));
   app.get("/guarantees/:id", (c) => {
@@ -541,7 +615,25 @@ export function createGatewayApp(options: GatewayOptions = {}): {
     if (body.mandate) state.mandate = body.mandate;
     if (body.ensSource) state.ensSource = body.ensSource;
     if (body.ensProfile !== undefined) state.ensProfile = body.ensProfile;
-    if (body.latestDecision) state.latestDecision = body.latestDecision;
+    if (body.latestDecision) {
+      state.latestDecision = body.latestDecision;
+      const d = body.latestDecision;
+      const anchor = body.decisionAnchor?.decisionProofHash === d.decisionProofHash ? body.decisionAnchor : null;
+      const prev = state.decisionProofs.find((p) => p.decisionProofHash === d.decisionProofHash);
+      state.decisionProofs = mergeById(
+        state.decisionProofs,
+        [
+          {
+            decisionProofHash: d.decisionProofHash,
+            proofPayload: d.proofPayload ?? prev?.proofPayload ?? null,
+            evaluatedAtMs: d.evaluatedAtMs,
+            finalAction: d.finalAction,
+            anchor: anchor ?? prev?.anchor ?? null,
+          },
+        ],
+        (p) => p.decisionProofHash
+      ).slice(-MAX_DECISION_PROOFS);
+    }
     if (body.treasury) state.treasury = body.treasury;
     if (body.hook !== undefined) state.hook = body.hook;
     state.ledger = mergeById(state.ledger, body.ledgerEntries, (e) => e.id);
@@ -580,20 +672,68 @@ export function createGatewayApp(options: GatewayOptions = {}): {
     )
   );
 
-  app.get("/x402/toxicity-quote", (c) => {
+  /** Live venue mid from the execution pool, to show how far the market moved since the quote was scored. */
+  const liveVenueCheck = async (scoredPrice: number) => {
+    try {
+      const pool = await Promise.race([
+        poolFetcher(),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), 2_000)),
+      ]);
+      const price = viewHbarPool(pool, preset.whbarTokenId).midUsdPerHbar;
+      return {
+        venuePrice: Number(price.toPrecision(8)),
+        driftBps: Number((((price - scoredPrice) / scoredPrice) * 10_000).toFixed(1)),
+        checkedAtMs: Date.now(),
+      };
+    } catch {
+      return null;
+    }
+  };
+
+  app.get("/x402/toxicity-quote", async (c) => {
     if (state.bootstrap) return c.json({ error: "Risk agent warming up; you were not charged." }, 503);
-    const quote = scorePoolToxicity(state.snapshot);
+    const snapshot = state.snapshot;
+    const servedAtMs = Date.now();
+    const ageMs = servedAtMs - snapshot.timestampMs;
+    if (ageMs > quoteMaxAgeMs) {
+      // >= 400 cancels settlement: a stale quote is never sold.
+      return c.json(
+        { error: `No fresh quote: the desk last scored the pool ${Math.round(ageMs / 1000)}s ago. You were not charged; retry shortly.` },
+        503
+      );
+    }
+    const quote = scorePoolToxicity(snapshot);
+    const decision = state.latestDecision;
+    const quoteId = `q_${sha256(`${snapshot.poolId}|${snapshot.timestampMs}|${decision.decisionProofHash}`).slice(0, 16)}`;
+    const provenance = Object.fromEntries(
+      Object.entries(snapshot.provenance ?? {})
+        .filter(([k]) => k in QUOTE_INPUTS)
+        .map(([k, v]) => [QUOTE_INPUTS[k], v])
+    );
     c.header("x-parity-route", "toxicity-quote");
+    c.header("x-parity-quote-id", quoteId);
     return c.json({
+      quoteId,
       provider: state.mandate.ensName,
       hederaAccountId: operatorAccountId,
       quote,
-      referencePrice: state.snapshot.referencePrice,
-      venuePrice: state.snapshot.saucerSwapPrice,
-      provenance: state.snapshot.provenance,
+      freshness: {
+        scoredAtMs: snapshot.timestampMs,
+        servedAtMs,
+        ageMs,
+        validUntilMs: snapshot.timestampMs + quoteMaxAgeMs,
+        maxAgeMs: quoteMaxAgeMs,
+        rescoreIntervalMs: agentPollIntervalMs,
+        // null when the pool API did not answer in time; the quote itself is unaffected.
+        liveVenueCheck: await liveVenueCheck(snapshot.saucerSwapPrice),
+      },
+      referencePrice: snapshot.referencePrice,
+      venuePrice: snapshot.saucerSwapPrice,
+      provenance,
       trackRecord: state.trackRecord,
       pricing: state.pricing,
-      decisionProofHash: state.latestDecision.decisionProofHash,
+      decisionProofHash: decision.decisionProofHash,
+      verification: verificationFor(decision.decisionProofHash),
     });
   });
 

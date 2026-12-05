@@ -37,6 +37,7 @@ export default function Api() {
           ["GET", <C key="4">/.well-known/agent-registration.json</C>, "Free", "Same as /agent.json"],
           ["GET", <C key="5">/.well-known/ucp</C>, "Free", "UCP agent card: identity, audit topics, live prices, guarantee policy"],
           ["GET", <C key="6">/ucp.json</C>, "Free", "Same as /.well-known/ucp"],
+          ["GET", <C key="15">/verify/decision/:hash</C>, "Free", "A decision proof: the hashed payload, its recomputed hash and its HCS anchor (or the latest, without :hash)"],
           ["GET", <C key="7">/track-record</C>, "Free", "Track-record summary, the last 500 predictions and scores, topic id, Mirror Node hint"],
           ["GET", <C key="8">/guarantees</C>, "Free", "The last 200 clearances and guarantee stats"],
           ["GET", <C key="9">/guarantees/:id</C>, "Free", "One clearance, or 404"],
@@ -143,20 +144,42 @@ curl -s -X POST ${GATEWAY_URL}/guarantee/claim \\
       <H3 id="toxicity-quote">GET /x402/toxicity-quote?pair=HBAR-USDC</H3>
       <Pre title="response" lang="ts">{`
 {
+  quoteId: string;                 // also in the x-parity-quote-id header; stable for one snapshot
   provider: string;                // the ENS name
   hederaAccountId: string;
   quote: ToxicityQuote;            // ewmaAnnualizedVolPct, crossVenueSkewBps, toxicityScore, regime,
                                    // recommendedDynamicFeeBps, recommendedTickHalfWidth, maxSafeSlippageBps,
                                    // recommendedSplitCount, estimated24hLvrUsd
+  freshness: {
+    scoredAtMs: number;            // when the desk scored the snapshot (= quote.timestampMs)
+    servedAtMs: number;
+    ageMs: number;
+    validUntilMs: number;          // the gateway stops selling the snapshot after this
+    maxAgeMs: number;
+    rescoreIntervalMs: number;
+    liveVenueCheck: { venuePrice: number; driftBps: number; checkedAtMs: number } | null;
+  };
   referencePrice: number;
   venuePrice: number;
-  provenance: Record<string, string>;
+  provenance: Record<string, string>;  // venuePrice, referencePrice, volatility, orderFlow, feeApr
   trackRecord: TrackRecordSummary;
   pricing: EndpointPricing;
   decisionProofHash: string;
+  verification: {
+    algorithm: string;             // sha256(proofPayload as UTF-8), hex
+    proofPayload: string | null;   // the exact JSON that was hashed
+    hcsAnchor: { topicId, sequenceNumber, transactionId, consensusTimestamp,
+                 mirrorMessageUrl, hashscanUrl } | null;
+    verifyUrl: string;             // GET /verify/decision/:hash
+    trackRecord: { topicId, url, mirrorUrl };
+  };
 }`}</Pre>
       <P>
-        The handler always quotes the desk&apos;s HBAR-USDC snapshot; the <C>pair</C> query is not read.
+        The handler always quotes the desk&apos;s HBAR-USDC snapshot; the <C>pair</C> query is not read. A snapshot older
+        than <C>maxAgeMs</C> is not sold: the route answers <C>503</C> and nothing settles. To check a proof, recompute
+        sha256 over <C>proofPayload</C>, then read the HCS message at <C>hcsAnchor.mirrorMessageUrl</C> and compare its{" "}
+        <C>decisionProofHash</C>. The <C>payment-required</C> challenge names the asset in <C>extra</C> (
+        <C>{`{ symbol: "USDC", decimals: 6 }`}</C>) next to the facilitator&apos;s <C>feePayer</C>.
       </P>
 
       <H3 id="rebalance-plan">POST /x402/rebalance-plan</H3>

@@ -281,3 +281,103 @@ test("builder-wallet payments are excluded from revenue", async () => {
   assert.equal(eco.excludedBuilderRevenueUsd, 1);
   assert.equal(eco.uniqueExternalPayers, 1);
 });
+
+test("paid toxicity quote carries freshness, a quote id and a verifiable, HCS-anchored proof", async () => {
+  const { app } = makeApp({ hcsDecisionTopicId: "0.0.7", hcsTrackTopicId: "0.0.9" });
+  const { evaluateDecision, computeUnitEconomics } = await import("@parity/quant-kernel");
+  const fresh = {
+    ...snapshot,
+    timestampMs: Date.now() - 30_000,
+    provenance: {
+      saucerSwapPrice: "SaucerSwap V2 pool",
+      referencePrice: "median(kraken,coingecko)",
+      inventory: "mirror node balances",
+      range: "desk range",
+    },
+  };
+  const decision = evaluateDecision({
+    snapshot: fresh,
+    mandate,
+    economics: computeUnitEconomics([], 0.01),
+    proposal: {
+      source: "QUANT_ONLY_CONSERVATION",
+      action: "HOLD",
+      notionalUsd: 0,
+      targetTickLower: fresh.currentTickLower,
+      targetTickUpper: fresh.currentTickUpper,
+      hedgeDeltaUsd: 0,
+      slippageBps: 20,
+      confidence: 1,
+      rationale: "test",
+    },
+  });
+  const anchor = {
+    decisionProofHash: decision.decisionProofHash,
+    topicId: "0.0.7",
+    sequenceNumber: 42,
+    transactionId: "0.0.100000@1796412000.000000001",
+    consensusTimestamp: "1796412001.123456789",
+  };
+  await app.request("/internal/snapshot", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ snapshot: fresh, mandate, latestDecision: decision, decisionAnchor: anchor }),
+  });
+
+  const challenge = await app.request("/x402/toxicity-quote?pair=HBAR-USDC");
+  assert.equal(challenge.status, 402);
+  const required = JSON.parse(Buffer.from(challenge.headers.get("payment-required")!, "base64").toString()) as {
+    accepts: Array<{ extra: Record<string, unknown> }>;
+    resource: unknown;
+  };
+  const accepted = required.accepts[0];
+  assert.equal(accepted.extra.symbol, "USDC");
+  assert.equal(accepted.extra.decimals, 6);
+  assert.equal(accepted.extra.feePayer, "0.0.555555", "facilitator fee payer still merged in");
+
+  const signature = Buffer.from(
+    JSON.stringify({ x402Version: 2, accepted, resource: required.resource, payload: { transaction: "AA==" } })
+  ).toString("base64");
+  const paid = await app.request("/x402/toxicity-quote?pair=HBAR-USDC", { headers: { "payment-signature": signature } });
+  assert.equal(paid.status, 200, await paid.clone().text());
+  const body = (await paid.json()) as {
+    quoteId: string;
+    freshness: { ageMs: number; validUntilMs: number; scoredAtMs: number; liveVenueCheck: { driftBps: number } | null };
+    provenance: Record<string, string>;
+    verification: { proofPayload: string; hcsAnchor: { sequenceNumber: number; mirrorMessageUrl: string } };
+  };
+  assert.equal(paid.headers.get("x-parity-quote-id"), body.quoteId);
+  assert.match(body.quoteId, /^q_[0-9a-f]{16}$/);
+  assert.ok(body.freshness.ageMs >= 30_000 && body.freshness.ageMs < 40_000);
+  assert.ok(body.freshness.validUntilMs > Date.now());
+  assert.ok(body.freshness.liveVenueCheck, "live venue drift reported");
+  assert.deepEqual(Object.keys(body.provenance).sort(), ["referencePrice", "venuePrice"], "desk-internal inputs not sold");
+  const { createHash } = await import("node:crypto");
+  assert.equal(createHash("sha256").update(body.verification.proofPayload).digest("hex"), decision.decisionProofHash);
+  assert.equal(body.verification.hcsAnchor.sequenceNumber, 42);
+  assert.match(body.verification.hcsAnchor.mirrorMessageUrl, /\/topics\/0\.0\.7\/messages\/42$/);
+
+  const verify = (await (await app.request(`/verify/decision/${decision.decisionProofHash}`)).json()) as { matches: boolean };
+  assert.equal(verify.matches, true);
+  assert.equal((await app.request(`/verify/decision/${"0".repeat(64)}`)).status, 404);
+});
+
+test("a stale toxicity quote is refused before settlement", async () => {
+  const { app } = makeApp({ quoteMaxAgeMs: 60_000 });
+  await app.request("/internal/snapshot", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ snapshot: { ...snapshot, timestampMs: Date.now() - 120_000 }, mandate }),
+  });
+  const challenge = await app.request("/x402/toxicity-quote");
+  const required = JSON.parse(Buffer.from(challenge.headers.get("payment-required")!, "base64").toString()) as {
+    accepts: unknown[];
+    resource: unknown;
+  };
+  const signature = Buffer.from(
+    JSON.stringify({ x402Version: 2, accepted: required.accepts[0], resource: required.resource, payload: { transaction: "AA==" } })
+  ).toString("base64");
+  const res = await app.request("/x402/toxicity-quote", { headers: { "payment-signature": signature } });
+  assert.equal(res.status, 503);
+  assert.equal(res.headers.get("payment-response"), null, "nothing settled");
+});

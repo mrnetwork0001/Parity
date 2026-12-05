@@ -81,11 +81,50 @@ export interface EndpointPricing {
   rationale: string;
 }
 
+export interface QuoteFreshness {
+  /** When the desk scored the snapshot this quote is computed from. */
+  scoredAtMs: number;
+  servedAtMs: number;
+  ageMs: number;
+  /** After this the gateway stops selling the snapshot; act on the quote before then. */
+  validUntilMs: number;
+  maxAgeMs: number;
+  rescoreIntervalMs: number;
+  /** Live venue mid read at serve time, and its drift from the scored price; null if the pool API did not answer. */
+  liveVenueCheck: { venuePrice: number; driftBps: number; checkedAtMs: number } | null;
+}
+
+export interface DecisionAnchor {
+  decisionProofHash: string;
+  topicId: string;
+  sequenceNumber: number;
+  transactionId: string;
+  consensusTimestamp: string | null;
+  mirrorMessageUrl: string;
+  hashscanUrl: string | null;
+}
+
+export interface DecisionVerification {
+  decisionProofHash: string;
+  algorithm: string;
+  /** The exact UTF-8 JSON whose sha256 is decisionProofHash. */
+  proofPayload: string | null;
+  hcsAnchor: DecisionAnchor | null;
+  howToVerify: string[];
+  verifyUrl: string;
+  trackRecord: { topicId: string | null; url: string; mirrorUrl: string | null };
+}
+
 export interface ToxicityQuoteResponse {
+  /** Same value as the x-parity-quote-id header; stable for one snapshot. */
+  quoteId?: string;
   provider?: string;
   quote: ToxicityQuote;
+  freshness?: QuoteFreshness;
   trackRecord?: TrackRecordSummary;
   pricing?: EndpointPricing;
+  decisionProofHash?: string;
+  verification?: DecisionVerification;
   [key: string]: unknown;
 }
 

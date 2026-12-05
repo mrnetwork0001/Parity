@@ -29,6 +29,24 @@ export interface HookStatus {
   score?: number;
 }
 
+/** Where a decision proof was anchored on HCS. */
+export interface DecisionAnchor {
+  decisionProofHash: string;
+  topicId: string;
+  sequenceNumber: number;
+  transactionId: string;
+  consensusTimestamp: string | null;
+}
+
+/** A decision proof the gateway can serve for verification: the hashed payload and its HCS anchor. */
+export interface DecisionProofRecord {
+  decisionProofHash: string;
+  proofPayload: string | null;
+  evaluatedAtMs: number;
+  finalAction: string;
+  anchor: DecisionAnchor | null;
+}
+
 export interface GatewayState {
   bootstrap: boolean;
   agentHeartbeatMs: number | null;
@@ -47,12 +65,14 @@ export interface GatewayState {
   clearances: Clearance[];
   executions: ExecutionRecord[];
   hook: HookStatus | null;
+  /** Recent decision proofs, newest last, so a quote's proof stays verifiable after the next cycle. */
+  decisionProofs: DecisionProofRecord[];
 }
 
 /** Fields persisted across restarts (the ledger and the track record are the business's books). */
 type PersistedState = Pick<
   GatewayState,
-  "ledger" | "predictions" | "scores" | "clearances" | "executions"
+  "ledger" | "predictions" | "scores" | "clearances" | "executions" | "decisionProofs"
 >;
 
 const MAX_ITEMS = 5_000;
@@ -139,6 +159,7 @@ export function createInitialState(operatorAccountId: string, baseQuoteFeeUsd = 
     clearances: [],
     executions: [],
     hook: null,
+    decisionProofs: [],
   };
 }
 
@@ -184,6 +205,7 @@ export class StateStore {
       state.scores = data.scores ?? [];
       state.clearances = data.clearances ?? [];
       state.executions = data.executions ?? [];
+      state.decisionProofs = data.decisionProofs ?? [];
     } catch (err) {
       console.error(`[x402-gateway] could not load ${this.path}:`, err);
     }
@@ -206,6 +228,7 @@ export class StateStore {
       scores: state.scores,
       clearances: state.clearances,
       executions: state.executions,
+      decisionProofs: state.decisionProofs,
     };
     mkdirSync(dirname(this.path), { recursive: true });
     const tmp = `${this.path}.tmp`;
