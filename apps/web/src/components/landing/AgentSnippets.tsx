@@ -2,8 +2,16 @@
 
 import { useState } from "react";
 import { GATEWAY_URL } from "@/lib/config";
+import { AGENT_PROMPT } from "./FeedAgent";
 
 const SNIPPETS = [
+  {
+    id: "prompt",
+    label: "Tell your agent",
+    lang: "text",
+    note: "The one-line way in. Paste this into Claude, ChatGPT or any agent that can browse and pay over x402. /llms.txt tells it what to call, how to pay and how to check the answer.",
+    code: AGENT_PROMPT,
+  },
   {
     id: "card",
     label: "Agent card",
@@ -85,7 +93,7 @@ const configuration = {
 ] as const;
 
 export function AgentSnippets() {
-  const [tab, setTab] = useState<(typeof SNIPPETS)[number]["id"]>("card");
+  const [tab, setTab] = useState<(typeof SNIPPETS)[number]["id"]>("prompt");
   const [copied, setCopied] = useState(false);
   const cur = SNIPPETS.find((s) => s.id === tab) ?? SNIPPETS[0];
   const idx = SNIPPETS.findIndex((s) => s.id === cur.id);
@@ -115,7 +123,7 @@ export function AgentSnippets() {
       <p className="plate__bar">
         <span>
           <b>Integrate</b>
-          <i>·</i>Four ways in
+          <i>·</i>Five ways in
         </span>
         <span>No keys, no accounts</span>
       </p>
@@ -138,7 +146,7 @@ export function AgentSnippets() {
       </div>
       <div id="snip-panel" role="tabpanel" aria-labelledby={`snip-tab-${cur.id}`}>
         <p className="code__note">{cur.note}</p>
-        <pre className="code__pre" tabIndex={0} aria-label={`${cur.label} example, ${cur.lang}`}>
+        <pre className="code__pre" tabIndex={0} aria-label={`${cur.label} example, ${cur.lang}`} style={cur.lang === "text" ? { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } : undefined}>
           <code>{cur.code}</code>
         </pre>
       </div>

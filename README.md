@@ -4,9 +4,15 @@
 
 Every minute Parity reads the HBAR/USDC pool on SaucerSwap V2, scores how *toxic* the order flow is for liquidity providers (LPs), lets a model propose an action, and then lets eight fixed checks decide. Every verdict is hashed and stamped on the Hedera Consensus Service (HCS) before anything moves. Other agents buy the same read over x402 (pay-per-request HTTP) for about a cent, and each answer carries a proof they can check against Hedera. The number it is judged by: **external revenue against on-chain cost**, kept in public books.
 
-Built for ETHGlobal Agentic Markets (December 2026) · App: [parity.mrnetwork.tech](https://parity.mrnetwork.tech) · Demo: `<VIDEO_URL>` · Code: [github.com/mrnetwork0001/Parity](https://github.com/mrnetwork0001/Parity)
+Built for ETHGlobal Agentic Markets (December 2026) · App: [parity.mrnetwork.tech](https://parity.mrnetwork.tech) · Showcase and demo video: [ethglobal.com/showcase/parity-jhzuv](https://ethglobal.com/showcase/parity-jhzuv) · Code: [github.com/mrnetwork0001/Parity](https://github.com/mrnetwork0001/Parity)
 
 **Judges, start here:** [parity.mrnetwork.tech/app](https://parity.mrnetwork.tech/app), the live desk console, no wallet needed. Open **Decisions** to see the latest verdict and its HCS stamp, then **Buy a live quote** (HashPack) if you want to pay for one. The docs (15 pages, including the API and the risk kernel) are at [/docs](https://parity.mrnetwork.tech/docs).
+
+**Have an AI agent? Give it one line** (the **Feed your AI agent** button on the landing page copies it):
+
+```
+Read https://parity.mrnetwork.tech/llms.txt and use Parity as my risk check: before any HBAR/USDC swap on Hedera, buy a toxicity quote, do not trade if the regime is TOXIC, keep slippage within its safe limit, and verify its proof on Hedera. Spend at most $0.10 per call and tell me what it said.
+```
 
 ---
 
@@ -28,7 +34,7 @@ Built for ETHGlobal Agentic Markets (December 2026) · App: [parity.mrnetwork.te
 | **HCS feed** | The three topics read straight from the Hedera Mirror Node in your browser, with a **Verify on HCS** button that recomputes the calibration. | [`/app#hcs`](https://parity.mrnetwork.tech/app#hcs) |
 | **ENS identity and mandate** | `desk.parity-vault.eth` holds the desk's limits ($20 cap, 60 bps slippage ceiling, one pool, a kill switch the owner holds), its ERC-8004 agent link (agent 56852) and how it wants to be paid. | [`/app#identity`](https://parity.mrnetwork.tech/app#identity) |
 | **Uniswap v4 hook** | `ParityLvrShieldHook` on Unichain charges a dynamic LP fee that follows Parity's toxicity score, and charges the 1.00% maximum if the score goes stale. | [`/app#hook`](https://parity.mrnetwork.tech/app#hook) |
-| **Agent card** | Universal Commerce Protocol (UCP) card and ERC-8004 registration file, so other agents can discover prices, rails and topics. | [`/ucp.json`](https://parity.mrnetwork.tech/ucp.json), [`/agent.json`](https://parity.mrnetwork.tech/agent.json) |
+| **Agent card and guide** | Universal Commerce Protocol (UCP) card and ERC-8004 registration file, so other agents can discover prices, rails and topics, plus a plain-text guide that tells an agent what to call, how to pay and how to check the answer. | [`/ucp.json`](https://parity.mrnetwork.tech/ucp.json), [`/agent.json`](https://parity.mrnetwork.tech/agent.json), [`/llms.txt`](https://parity.mrnetwork.tech/llms.txt) |
 
 The console is one page with a sidebar of views (`#overview`, `#market`, `#decisions`, `#track`, `#hcs`, `#guarantees`, `#economics`, `#identity`, `#hook`, `#agent`) and a phone layout with a tab bar. **Buy a live quote** opens a HashPack payment (WalletConnect) inside the console and shows the quote's age and proof link. The landing page is [`/`](https://parity.mrnetwork.tech) and the docs live under [`/docs`](https://parity.mrnetwork.tech/docs).
 
@@ -245,7 +251,7 @@ Agents on the Hedera Agent Kit can skip the first two steps with the plugin in `
 - **Quote before swap.** The SaucerSwap plugin's swap has no on-chain minimum output, so the executor quotes immediately before swapping and refuses when the quoted all-in cost is above the mandate's slippage ceiling.
 - **Fail closed on identity.** If the ENS mandate cannot be read, lacks the ENSIP-25 agent link, or is revoked or paused, the desk uses an inactive zero-limit mandate (`contracts/ens/src/mandate.ts`) and the hook is paused.
 - **Kill switches.** The owner sets `parity.revoked` or `parity.paused` on ENS; the next cycle stops trading and pauses the hook. On Unichain a silent oracle makes the hook charge its 1.00% maximum fee.
-- **No stale or double sales.** Quotes older than their window are refused before settlement. Paid replies are stored for 24 hours under the payment id, so retries replay instead of settling twice.
+- **No stale or double sales.** Quotes older than their window are refused before settlement. Paid replies are stored for 24 hours under the payment id, so retries replay instead of settling twice (proven on mainnet on 5 December: two calls with one key, one charge, transaction `0.0.10571514@1796502526.009192960`).
 - **Spending follows the treasury.** Runway moves the desk through THRIVING, CONSERVING (no model calls), SURVIVAL (no trading) and SHUTDOWN (no spending), announced on HCS (`computeTreasuryState`, `packages/quant-kernel/src/economics.ts`).
 - **Tests, run 2026-12-05 20:14 UTC:** 95 TypeScript tests pass (kernel 22, plugin 29, ENS 17, agent 17, gateway 10) and 15 Foundry tests for the hook.
 
@@ -318,7 +324,7 @@ The full list, with comments, is in [`.env.example`](.env.example). The API is d
 apps/
   agent/            the loop: feeds.ts (data), strategist.ts (model), executor.ts (swaps), hookOracle.ts, index.ts (cycle)
   x402-gateway/     app.ts (x402 seller, retries, books, API), clearance.ts, mirror.ts, hcs.ts, state.ts
-  web/              Next.js: / landing, /app console, /docs (15 pages)
+  web/              Next.js: / landing, /app console, /docs (15 pages), public/llms.txt (guide for AI agents)
 packages/
   quant-kernel/     pure math: microstructure, riskKernel, forecast, economics, guarantee, pool, stats
   parity-plugin/    Hedera Agent Kit plugin, ParityClient, buyer demo
@@ -334,7 +340,7 @@ FEEDBACK.md         notes for the Uniswap Foundation
 
 ## Use of AI tools
 
-`<BUILDER: describe how you directed the project and which parts you wrote or decided yourself.>` Claude Code (Anthropic) was used as a coding assistant across the TypeScript services, the tests, the docs and the demo film's Remotion code. The film's narration is the builder's own voice. At runtime the desk's strategist is itself a language model, whose output is only ever a proposal to the fixed checks.
+The builder came up with the idea, brainstormed the design with the AI, directed what was built and in what order, and tested the results on mainnet, including the live payments. Claude Code (Anthropic) was used as a coding assistant across the TypeScript services, the Solidity hook, the tests, the docs and the demo film's Remotion code. ElevenLabs was used for the film's sound effects and to time the recorded narration to the visuals; the narration is the builder's own voice, with no AI voiceover and no music. At runtime the desk's strategist is itself a language model, whose output is only ever a proposal to the fixed checks.
 
 ## Pre-existing work and credits
 

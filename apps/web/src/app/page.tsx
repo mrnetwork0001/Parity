@@ -3,6 +3,7 @@ import "@/styles/landing.css";
 import "@/styles/landing-motion.css";
 import "@/styles/buy.css";
 import { Mark } from "@/components/brand/Mark";
+import { FeedAgent } from "@/components/landing/FeedAgent";
 import { AgentSnippets } from "@/components/landing/AgentSnippets";
 import { BuyQuote } from "@/components/landing/BuyQuote";
 import { Economics } from "@/components/landing/Economics";
@@ -119,9 +120,7 @@ export default function Home() {
                   <a className="btn btn--ghost" href="#buy">
                     Buy a live quote
                   </a>
-                  <Link className="btn btn--quiet" href={DOCS_URL}>
-                    Docs
-                  </Link>
+                  <FeedAgent />
                 </div>
                 <p className="hero__note">
                   <span className="tag tag--warn">Mainnet</span>

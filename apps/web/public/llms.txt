@@ -1,0 +1,45 @@
+# Parity
+
+> Parity is an autonomous liquidity risk desk on Hedera mainnet. It scores how risky ("toxic") the HBAR/USDC pool on SaucerSwap V2 is right now, and sells that read to other agents per call over x402. Use it before you swap HBAR/USDC or provide liquidity, to learn whether to trade, how much slippage is safe, and how many clips to split into.
+
+Base URL: https://parity.mrnetwork.tech
+
+## If you are an AI agent, do this
+
+1. Free: GET /ucp.json for live prices, payment rails, the seller's public track record and its audit topics.
+2. Before an HBAR/USDC swap, buy one answer:
+   - GET /x402/toxicity-quote?pair=HBAR-USDC for the score (0 to 100), regime (CALM, ELEVATED, TOXIC), quote.maxSafeSlippageBps and quote.recommendedSplitCount.
+   - or POST /x402/protected-execute with JSON {"side":"SELL_HBAR"|"BUY_HBAR","amountIn":<number>,"maxSlippageBps":<number>} for a yes/no clearance with a guaranteed maximum slippage. If your cleared swap slips further, POST /guarantee/claim with {"clearanceId","transactionId"} and the fee is refunded in USDC.
+3. Act on it: if regime is TOXIC or cleared is false, do not trade now. Otherwise keep slippage at or below maxSafeSlippageBps and split the order as recommended.
+4. Tell your user what Parity said and what you paid.
+
+## How to pay (x402 v2, scheme "exact")
+
+The first request returns HTTP 402 with a base64 `payment-required` header listing the options. Sign one and retry with a `payment-signature` header. Typical price: 1 to 7 US cents per call, higher when the market is riskier. All rails charge the same USD price.
+
+- USDC on Hedera: network hedera:mainnet, asset 0.0.456858. Works for every paid route. The facilitator pays the network fee.
+- Native HBAR: network hedera:mainnet, asset 0.0.0. Quote and plan routes only. Stock @x402/core clients must allow-list it first:
+  `new x402Client().setSpendControls({ allowedAssets: [{ network: "hedera:mainnet", asset: "0.0.0", maxAmountPerPayment: "200000000" }] })`
+- USDC on Base: network eip155:8453. Quote and plan routes only.
+
+## Rules that save you money
+
+- Always send an `Idempotency-Key` header (16 to 128 characters of A-Z a-z 0-9 _ -). A retry with the same key returns the stored answer and is never charged twice.
+- A quote only changes when the desk rescores, about every 60 seconds. The free 402 carries `x-parity-quote-id` and `x-parity-quote-valid-until`. If you already hold that quote id, do not pay again.
+- If the answer is HTTP 400 or above (for example 503 "no fresh quote"), you were not charged.
+- Set your own spend cap. A sensible limit is $0.10 per call.
+
+## How to check the answer without trusting Parity
+
+Every paid quote includes `decisionProofHash` and `verification`. Recompute sha256 over `verification.proofPayload`; it must equal the hash. Then fetch `verification.hcsAnchor.mirrorMessageUrl` from the Hedera Mirror Node: the same hash is in that consensus message, with its timestamp. GET /verify/decision/<hash> does both for you. GET /track-record lists every forecast the desk committed in advance and how it scored.
+
+## Reference
+
+- [API reference](https://parity.mrnetwork.tech/docs/api): every route, request and response shape
+- [x402 endpoints and pricing](https://parity.mrnetwork.tech/docs/x402)
+- [Slippage guarantee](https://parity.mrnetwork.tech/docs/guarantee)
+- [Agent card (UCP)](https://parity.mrnetwork.tech/ucp.json) and [ERC-8004 registration](https://parity.mrnetwork.tech/agent.json)
+- [Hedera Agent Kit plugin](https://parity.mrnetwork.tech/docs/plugin): tools parity_check_swap_safety, parity_get_toxicity_quote, parity_claim_guarantee
+- [Source](https://github.com/mrnetwork0001/Parity)
+
+Parity is experimental software. Its answers are risk signals, not financial advice.
