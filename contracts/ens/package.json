@@ -7,6 +7,7 @@
     "build": "tsc -p tsconfig.json",
     "test": "node --experimental-strip-types --test test/*.test.ts",
     "ens:inspect": "tsx --env-file-if-exists=../../.env src/inspectMandate.ts",
+    "ens:register": "tsx --env-file-if-exists=../../.env src/registerParent.ts",
     "ens:setup": "tsx --env-file-if-exists=../../.env src/setupSubname.ts",
     "ens:publish": "tsx --env-file-if-exists=../../.env src/publishProfile.ts",
     "ens:set-mandate": "tsx --env-file-if-exists=../../.env src/setMandate.ts",
