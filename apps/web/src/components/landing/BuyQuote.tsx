@@ -24,6 +24,8 @@ interface Quote {
     estimated24hLvrUsd?: number;
   };
   referencePrice?: number;
+  freshness?: { ageMs?: number; liveVenueCheck?: { driftBps?: number } | null };
+  verification?: { verifyUrl?: string; hcsAnchor?: { hashscanUrl?: string | null; sequenceNumber?: number } | null };
 }
 
 type Step = "idle" | "connecting" | "ready" | "paying" | "done";
@@ -32,7 +34,7 @@ const ENDPOINT = `${GATEWAY_URL}/x402/toxicity-quote?pair=HBAR-USDC`;
 const HASHSCAN = "https://hashscan.io/mainnet";
 
 /** Buy one live toxicity quote with HashPack: x402 over Hedera, paid in USDC, fee covered by the facilitator. */
-export function BuyQuote() {
+export function BuyQuote({ id = "buy" }: { id?: string } = {}) {
   const configured = walletPayConfigured();
   const [step, setStep] = useState<Step>("idle");
   const [account, setAccount] = useState<string | null>(null);
@@ -110,10 +112,13 @@ export function BuyQuote() {
   const priceLabel = price !== null ? `$${price.toFixed(4)}` : "a few cents";
   const short = price !== null && usdc !== null && usdc < price;
   const q = quote?.quote;
+  const ageS = quote?.freshness?.ageMs !== undefined ? Math.round(quote.freshness.ageMs / 1000) : null;
+  const drift = quote?.freshness?.liveVenueCheck?.driftBps;
+  const proofUrl = quote?.verification?.hcsAnchor?.hashscanUrl ?? quote?.verification?.verifyUrl ?? null;
 
   return (
-    <div className="buy plate" id="buy" aria-live="polite">
-      <div className="plate__bar">
+    <div className="buy" id={id} aria-live="polite">
+      <div className="buy__bar">
         <span>Buy a live quote</span>
         <span>{priceLabel} USDC · Hedera mainnet</span>
       </div>
@@ -143,6 +148,16 @@ export function BuyQuote() {
                 <dd>{q.recommendedDynamicFeeBps} bps</dd>
               </div>
             </dl>
+            {(ageS !== null || proofUrl) && (
+              <p className="buy__note">
+                {ageS !== null && <>Scored {ageS}s ago{typeof drift === "number" && <>, venue moved {drift > 0 ? "+" : ""}{drift} bps since</>}. </>}
+                {proofUrl && (
+                  <a href={proofUrl} target="_blank" rel="noreferrer">
+                    Check the decision proof on Hedera
+                  </a>
+                )}
+              </p>
+            )}
             {settlement?.success && (
               <p className="buy__note">
                 Paid by <code>{settlement.payer}</code>, settled on Hedera.{" "}

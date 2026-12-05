@@ -1,6 +1,7 @@
 import Link from "next/link";
 import "@/styles/landing.css";
 import "@/styles/landing-motion.css";
+import "@/styles/buy.css";
 import { Mark } from "@/components/brand/Mark";
 import { AgentSnippets } from "@/components/landing/AgentSnippets";
 import { BuyQuote } from "@/components/landing/BuyQuote";

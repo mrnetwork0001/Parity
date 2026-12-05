@@ -1,5 +1,6 @@
 import "@/styles/console.css";
 import "@/styles/console-motion.css";
+import "@/styles/buy.css";
 
 /**
  * Restores the sidebar's remembered state (and the forced rail below 1100 px) before the first

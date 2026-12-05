@@ -30,6 +30,8 @@ const PATHS = {
   alert: "M10 3.5 17.5 16h-15z M10 8.5v3.6 M10 14.1v.2",
   check: "M4.5 10.5 8 14l7.5-8",
   external: "M8 4H4v12h12v-4 M11 3h6v6 M17 3l-8 8",
+  wallet: "M3.5 6.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-12z M3.5 6.5 12.5 3.5v3 M13.5 11.5h.2",
+  close: "M5 5l10 10 M15 5 5 15",
 } as const;
 
 export type IconName = keyof typeof PATHS;

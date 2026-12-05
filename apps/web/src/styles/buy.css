@@ -1,0 +1,126 @@
+/*
+ * "Buy a live quote" (HashPack + x402), shared by the landing page and the console.
+ * Unscoped on purpose: the same panel renders inside .lp and inside .console.
+ */
+
+.buy {
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  scroll-margin-top: 6rem;
+}
+.buy::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  --tick: 9px;
+  background: linear-gradient(var(--accent), var(--accent)) top left / var(--tick) 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top left / 1px var(--tick) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top right / var(--tick) 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top right / 1px var(--tick) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom left / var(--tick) 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom left / 1px var(--tick) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / var(--tick) 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / 1px var(--tick) no-repeat;
+  pointer-events: none;
+}
+.lp .buy { margin-top: 2rem; }
+
+.buy__bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.buy__body { display: grid; gap: 1.1rem; padding: 1.25rem; }
+.buy__steps { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.buy__steps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.65rem;
+  font-size: var(--text-sm);
+  color: var(--text-body);
+}
+.buy__steps li span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+.buy__steps li.is-done span { border-color: var(--positive); color: var(--positive); }
+.buy__steps li.is-active span { border-color: var(--accent); color: var(--accent); }
+.buy__steps code,
+.buy__note code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-strong); }
+.buy__note { margin: 0; font-size: var(--text-xs); line-height: 1.5; color: var(--text-muted); }
+.buy__note a { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
+.buy__note.is-warn { color: var(--accent); }
+.buy__note.is-error { color: var(--negative); }
+.buy__quote {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.buy__quote > div { padding: 0.8rem 1rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.buy__quote dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.buy__quote dd { margin: 0.3rem 0 0; font-family: var(--font-mono); font-size: 1.125rem; color: var(--text-strong); }
+.buy__quote dd small { font-size: var(--text-2xs); letter-spacing: var(--tracking-eyebrow); color: var(--accent); }
+.buy .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.buy .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Console: the overlay that hosts the panel. */
+.buy-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(8, 7, 6, 0.72);
+  backdrop-filter: blur(3px);
+  animation: buy-fade 160ms var(--ease-out, ease-out);
+}
+.buy-overlay__card { position: relative; width: min(30rem, 100%); max-height: calc(100dvh - 2rem); overflow: auto; }
+.buy-overlay__close {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.buy-overlay__close:hover { color: var(--text-strong); }
+.buy-overlay .buy__bar { padding-right: 3rem; }
+@keyframes buy-fade { from { opacity: 0; } }
+
+/* WalletConnect's QR modal must sit above the overlay that opened it. */
+wcm-modal { position: relative; z-index: calc(var(--z-overlay) + 50); }
+
+@media (prefers-reduced-motion: reduce) {
+  .buy-overlay { animation: none; }
+}

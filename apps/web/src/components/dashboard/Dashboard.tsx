@@ -23,6 +23,8 @@ import { arr, fmtAgo, num, str } from "./fmt";
 import { GuaranteesPanel } from "./GuaranteesPanel";
 import { HcsFeedPanel } from "./HcsFeedPanel";
 import { Icon } from "./icons";
+import { BuyOverlay } from "./BuyOverlay";
+import { openBuy } from "@/lib/buyEvents";
 import { MarketPanel } from "./MarketPanel";
 import {
   MORE_IDS,
@@ -151,6 +153,11 @@ export function Dashboard() {
     if (!isFirst) window.scrollTo({ top: 0 });
   }, [shown, anchor, nonce]);
 
+  // /app#buy (or ?buy) opens the quote purchase straight away: the link to share with buyers.
+  useEffect(() => {
+    if (window.location.hash === "#buy" || new URLSearchParams(window.location.search).has("buy")) openBuy();
+  }, []);
+
   const props = { s, net, now };
 
   let body: ReactNode;
@@ -215,6 +222,10 @@ export function Dashboard() {
             </Link>
             <div className="topbar__status" role="status" aria-label="Network and data">
               <NetworkChip live={live} net={net} />
+              <button type="button" className="btn btn--primary btn--sm topbar__buy" onClick={openBuy}>
+                <Icon name="wallet" size={16} />
+                Buy quote
+              </button>
             </div>
           </header>
 
@@ -238,6 +249,7 @@ export function Dashboard() {
       </div>
 
       <TabBar active={shown} counts={counts} />
+      <BuyOverlay />
     </div>
   );
 }
@@ -457,6 +469,16 @@ function Sidebar({
             </div>
           ))}
         </nav>
+
+        <div className="side__buy">
+          <button type="button" className="side__buy-btn" onClick={openBuy} aria-label="Buy a live quote with HashPack" data-tip="Buy a live quote with HashPack">
+            <Icon name="wallet" />
+            <span className="side__buy-t">
+              Buy a live quote
+              <small>Pay with HashPack · USDC</small>
+            </span>
+          </button>
+        </div>
 
         <div className="side__foot">
           <div className="side__status" role="status" aria-label="Network and data">
