@@ -57,8 +57,15 @@ X402_GATEWAY_URL=https://<public gateway>
 ERC8004_CHAIN_ID=1
 ```
 
-1. **Register the parent name.** Register `parity-vault.eth` (or your own name) in the ENS app at
-   https://app.ens.domains with the owner wallet. On mainnet it becomes an ENSv2 name.
+1. **Register the parent name.** `pnpm --filter @parity/ens ens:register`
+   ENSv2 charges rent in USDC or DAI, not ETH (8 USDC a year for `parity-vault.eth` on 2026-12-05). The
+   script prices `ENS_PARENT_NAME` for `ENS_REGISTER_DAYS` (default 365, minimum 28), buys any USDC
+   shortfall with ETH on Uniswap v3, then approves, commits, waits 60 s and registers. You can also
+   register in the ENS app at https://app.ens.domains with the owner wallet.
+
+   `scripts/onchain-setup.sh` runs steps 1 to 6 below in order, plus the Uniswap v4 hook deploy on
+   Unichain. It needs only ETH on Ethereum mainnet at `ENS_OWNER_ADDRESS`: it bridges the hook oracle's
+   gas to Unichain itself. In a rehearsal on mainnet forks at ~2 gwei, the whole run used about 0.011 ETH.
 2. **Create the agent subname and its resolver.**
    `pnpm --filter @parity/ens ens:setup`
    If the parent has no subregistry yet, the script:
