@@ -10,7 +10,7 @@ const STEP_MS = 5200;
 const BODY: Record<FrameId, ReactNode> = {
   read: (
     <p>
-      Each cycle the agent reads the SaucerSwap V2 HBAR/USDC pool (<code>0.0.3964804</code>) from the Mirror Node and the pool&apos;s
+      Each cycle the agent reads the SaucerSwap V2 HBAR/USDC pool (<code>0.0.3964804</code>) from the SaucerSwap API and the pool&apos;s
       own sqrt price, then sets it against the median of Kraken and CoinGecko. Every field carries its provenance, so a value
       that is not live is shown as <code>n/a</code>, never guessed.
     </p>
@@ -24,7 +24,7 @@ const BODY: Record<FrameId, ReactNode> = {
   ),
   propose: (
     <p>
-      An LLM proposes one action (hold, rebalance the range, hedge the delta, pause) with a rationale. When the treasury is short,
+      An LLM proposes one action (hold, rebalance the range, hedge the delta, pause) with a rationale. While the quant engine says hold, the model is asked at most every 10 minutes. When the treasury is short,
       the desk skips the LLM and the deterministic quant engine proposes instead. Either way the proposal is only a suggestion.
     </p>
   ),

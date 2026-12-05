@@ -47,7 +47,7 @@ export function Economics() {
         </div>
         <ul className="facts">
           <li>
-            <strong>Revenue.</strong> x402 fees for quotes, plans and protected-execute clearances, paid in USDC by other agents.
+            <strong>Revenue.</strong> x402 fees for quotes, plans and protected-execute clearances, paid by other agents in USDC or HBAR on Hedera, or USDC on Base.
           </li>
           <li>
             <strong>Costs.</strong> LLM calls, Hedera fees for every HCS message and swap, swap costs and guarantee refunds.
@@ -62,7 +62,7 @@ export function Economics() {
         <p className="plate__bar">
           <span>
             <b>Price</b>
-            <i>·</i>Per call, in USDC
+            <i>·</i>Per call, in USD
           </span>
           <span>{p ? "Live from the gateway" : "Formula"}</span>
         </p>

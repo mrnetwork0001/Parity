@@ -16,14 +16,15 @@ curl -s $PARITY/ucp.json | jq '{
   endpoints: .x402.endpoints
 }'
 
-# Probe a paid route: the 402 challenge says what to pay
-curl -si "$PARITY/x402/toxicity-quote?pair=HBAR-USDC" | grep -i payment-required`,
+# Probe a paid route: the 402 challenge says what to pay. It also names the current
+# quote (x-parity-quote-id, valid-until): if you already hold that id, don't pay again.
+curl -si "$PARITY/x402/toxicity-quote?pair=HBAR-USDC" | grep -i 'payment-required\|x-parity-quote'`,
   },
   {
     id: "x402",
     label: "x402 call",
     lang: "ts",
-    note: "Pay per call in USDC on Hedera through the Blocky402 facilitator. The client retries the request with a signed payment automatically.",
+    note: "Pay per call in USDC or HBAR on Hedera (Blocky402 settles and pays the fee), or USDC on Base. The client retries with a signed payment automatically; add an Idempotency-Key and a retry is never charged twice.",
     code: `import { x402Client } from "@x402/core/client";
 import { wrapFetchWithPayment } from "@x402/fetch";
 import { ExactHederaScheme } from "@x402/hedera/exact/client";

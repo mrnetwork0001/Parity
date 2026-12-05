@@ -18,11 +18,12 @@ export default function X402() {
       lead={
         <>
           <strong>
-            Three paid endpoints sell Parity&apos;s judgement over x402 v2, settled in USDC on Hedera by the Blocky402
-            facilitator, at prices that move with market risk, margin, runway and track record.
+            Three paid endpoints sell Parity&apos;s judgement over x402 v2, paid in USDC or HBAR on Hedera (settled by the
+            Blocky402 facilitator) or USDC on Base, at prices that move with market risk, margin, runway and track record.
           </strong>{" "}
           x402 is the HTTP 402 payment protocol: the first request gets a price, the client signs a payment, and the
-          retry gets the answer. No API keys or accounts.
+          retry gets the answer. No API keys or accounts. Send an <code>Idempotency-Key</code> and a retry replays the stored
+          reply instead of charging again.
         </>
       }
     >

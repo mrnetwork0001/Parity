@@ -40,8 +40,8 @@ const USES: Array<{ n: string; title: string; body: string; lines: Array<{ t: st
     title: "Judge the seller before you pay",
     body: "Every forecast is on Hedera before its outcome exists, and every score after. A buyer can recompute the hit rate from the Mirror Node instead of trusting the desk's word.",
     lines: [
-      { t: "SCORED 13   HITS 10   76.9%", l: 4 },
-      { t: "TARGET 80%  CREDIBILITY 61/100", l: 3 },
+      { t: "SCORED 25   HITS 17   68.0%", l: 4 },
+      { t: "TARGET 80%  CREDIBILITY 60/100", l: 3 },
     ],
   },
 ];
@@ -51,7 +51,7 @@ const STACK: Array<{ cat: string; tag?: string; name: string; href: string; role
     cat: "Audit",
     tag: "HCS",
     name: "Hedera Consensus Service",
-    href: "https://hedera.com/consensus-service",
+    href: "https://hedera.com/service/consensus-service/",
     role: "Three topics: every decision proof, every forecast and its score, and every line of the profit and loss ledger, in order and timestamped.",
     id: "parity.decision.v1 · parity.track.v1 · parity.pnl.v1",
     wide: true,
@@ -66,13 +66,14 @@ const STACK: Array<{ cat: string; tag?: string; name: string; href: string; role
     wide: true,
   },
   { cat: "Verification", name: "Hedera Mirror Node", href: "https://docs.hedera.com/hedera/sdks-and-apis/rest-api", role: "Payments, swap fills, balances and topic messages, read back to check every claim.", id: "mainnet-public.mirrornode" },
-  { cat: "Payments", tag: "x402", name: "Blocky402", href: "https://blocky402.com", role: "The x402 facilitator: verifies and settles each USDC payment on Hedera.", id: "USDC 0.0.456858" },
+  { cat: "Payments", tag: "x402", name: "Blocky402", href: "https://blocky402.com", role: "The x402 facilitator on Hedera: verifies and settles each USDC or HBAR payment, and pays the network fee.", id: "USDC 0.0.456858 · HBAR" },
+  { cat: "Payments", tag: "Base", name: "PayAI", href: "https://facilitator.payai.network", role: "Settles USDC on Base for agents whose wallets live on EVM chains, at the same USD price.", id: "eip155:8453" },
   { cat: "Execution", name: "Hedera Agent Kit", href: "https://github.com/hashgraph/hedera-agent-kit", role: "Swaps through the SaucerSwap plugin, and the host for Parity's own plugin.", id: "@parity/hedera-agent-kit-plugin" },
   { cat: "Prices", name: "Kraken and CoinGecko", href: "https://www.kraken.com", role: "Independent reference prices. The desk uses their median, never the pool against itself.", id: "median(kraken, coingecko)" },
   { cat: "Identity", tag: "ENSv2", name: "ENS", href: "https://ens.domains", role: "The mandate, the kill switch, the agent profile and payment preferences, as text records.", id: "ENSIP-25 · 26 · 28 · 31" },
   { cat: "Registry", name: "ERC-8004", href: "https://eips.ethereum.org/EIPS/eip-8004", role: "The on-chain agent registration the ENS record points back to.", id: "0x8004A169…a432" },
   { cat: "Hook", tag: "Unichain", name: "Uniswap v4", href: "https://docs.uniswap.org/contracts/v4/overview", role: "A dynamic-fee hook that charges more when the desk scores the flow as toxic.", id: "ParityLvrShieldHook.sol" },
-  { cat: "Reasoning", tag: "Optional", name: "Any OpenAI-compatible model", href: "https://platform.openai.com/docs/api-reference", role: "Proposes actions when the treasury can afford it. The quant engine takes over when it cannot.", id: "OPENAI_BASE_URL" },
+  { cat: "Reasoning", tag: "Pays per call", name: "Any OpenAI-compatible model", href: "/docs/risk-kernel", role: "Proposes actions when the treasury can afford it, and pays for each call itself, booked to the ledger. The quant engine takes over when it cannot.", id: "LLM_BASE_URL" },
 ];
 
 export default function Home() {
@@ -255,7 +256,7 @@ export default function Home() {
                   <h2 className="sec__title" id="agents-title">
                     Call it in one <em>line.</em>
                   </h2>
-                  <p className="sec__lede">Discovery is free. Signals are pay-per-call in USDC on Hedera. The answer tells your agent whether to trade, how much slippage is safe and how many clips to use.</p>
+                  <p className="sec__lede">Discovery is free. Signals are pay-per-call at one USD price: USDC or HBAR on Hedera, or USDC on Base. The answer tells your agent whether to trade, how much slippage is safe and how many clips to use.</p>
                 </header>
                 <ul className="endpoints">
                   <li>
@@ -284,6 +285,7 @@ export default function Home() {
                     <span className="ep__price tag">Free</span>
                   </li>
                 </ul>
+                <p className="sec__lede">Quote and plan take USDC or HBAR on Hedera, or USDC on Base. Protected-execute takes USDC on Hedera, because its refund is paid there. Safe to retry: send the same <code>Idempotency-Key</code> and you get the stored reply back, never a second charge.</p>
                 <BuyQuote />
               </div>
               <AgentSnippets />
@@ -317,7 +319,7 @@ export default function Home() {
                   <h2 className="sec__title" id="guardrails-title">
                     A model with money needs firm <em>limits.</em>
                   </h2>
-                  <p className="sec__lede">The worst a bad proposal can do is be refused. Same inputs, same verdict, same SHA-256 hash, and anyone can replay it.</p>
+                  <p className="sec__lede">The worst a bad proposal can do is be refused. Same inputs, same verdict, same SHA-256 hash, and anyone can replay it. The hash also covers the numbers a quote buyer acts on, so each paid quote can show they match what Hedera stamped.</p>
                 </header>
                 <ul className="facts">
                   <li>
@@ -502,7 +504,7 @@ export default function Home() {
             </div>
             <div className="footer__base">
               <p className="footer__made">Built for ETHGlobal Agentic Markets: Hedera, Uniswap Foundation and ENS tracks.</p>
-              <p className="footer__fine">Experimental software on Hedera mainnet. Not financial advice. Not affiliated with Hedera, SaucerSwap, ENS, Uniswap or Blocky402.</p>
+              <p className="footer__fine">Experimental software on Hedera mainnet. Not financial advice. Not affiliated with Hedera, SaucerSwap, ENS, Uniswap, Blocky402 or PayAI.</p>
             </div>
           </div>
         </footer>

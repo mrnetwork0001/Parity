@@ -50,7 +50,7 @@ export default function Api() {
       />
       <P>
         Paid prices are the calm-market defaults; see <A href="/docs/x402">x402 endpoints and pricing</A> for the formula.
-        Paid routes use x402 v2, scheme <C>exact</C>, on <C>hedera:mainnet</C>, in USDC <C>{MAINNET.x402UsdcTokenId}</C>.
+        Paid routes use x402 v2, scheme <C>exact</C>, on <C>hedera:mainnet</C> in USDC <C>{MAINNET.x402UsdcTokenId}</C> or native HBAR (<C>0.0.0</C>, the same USD price at the pool mid), and on Base (<C>eip155:8453</C>) in USDC. Protected-execute is USDC on Hedera only. Every paid route accepts an <C>Idempotency-Key</C> (or the x402 payment-identifier): the same key replays the stored reply, a different request with that key gets 422, and one still in flight gets 409. The free 402 on toxicity-quote carries <C>x-parity-quote-id</C> and <C>x-parity-quote-valid-until</C>.
       </P>
 
       <H2 id="free">Free routes</H2>
