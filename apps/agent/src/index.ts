@@ -116,7 +116,7 @@ export async function runAgentCycle(
   const spendingAllowed = !treasury || treasury.mode !== "SHUTDOWN";
 
   let economics = memory.gatewayEconomics ?? computeUnitEconomics(memory.ledger);
-  const { proposal, inferenceCostUsd, skippedReason } = await generateStrategistProposal(
+  const { proposal, inferenceCostUsd, inference, skippedReason } = await generateStrategistProposal(
     config,
     snapshot,
     economics,
@@ -126,16 +126,23 @@ export async function runAgentCycle(
   );
   if (skippedReason) warnings.push(`strategist: ${skippedReason}`);
   if (inferenceCostUsd > 0) {
+    const ref = inference?.requestId ?? `llm-${now()}`;
     newLedger.push({
-      id: `llm-${now()}`,
+      id: `llm-${ref}`,
       timestampMs: now(),
       kind: "COST",
       category: "LLM_INFERENCE",
       amountUsd: inferenceCostUsd,
-      counterparty: config.openAiModel,
-      txRef: `llm-${now()}`,
+      counterparty: `${inference?.provider ?? config.llmProvider} · ${config.openAiModel}`,
+      txRef: ref,
+      // Billed by the provider, not a Hedera transaction.
       onChain: false,
-      note: "card-billed inference, estimated per call",
+      note: inference
+        ? `${inference.provider} ${inference.model}: ${inference.promptTokens}+${inference.completionTokens} tokens` +
+          (inference.estimated ? ", provider reported no usage (fallback estimate)" : inference.billedByProvider ? ", USD as billed by the provider" : ", priced at the provider's published USD rate") +
+          (inference.costNative ? `; 0G receipt ${inference.costNative} neuron` : "") +
+          (inference.providerAddress ? ` via ${inference.providerAddress}` : "")
+        : "inference, estimated per call",
     });
   }
 
@@ -221,6 +228,7 @@ export async function runAgentCycle(
       decisionProofHash: decision.decisionProofHash,
       issuedAtMs: now(),
       horizonMs: config.predictionHorizonMs,
+      pastScores: memory.scores,
     });
     memory.predictions.push(newPrediction);
     memory.lastPredictionMs = now();
