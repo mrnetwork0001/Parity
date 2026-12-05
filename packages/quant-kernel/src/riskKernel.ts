@@ -161,6 +161,7 @@ export function evaluateDecision({
     projectedLtvBps,
     checks,
     decisionProofHash,
+    proofPayload: canonicalPayload,
     evaluatedAtMs: snapshot.timestampMs,
   };
 }

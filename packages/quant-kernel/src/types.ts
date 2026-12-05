@@ -127,6 +127,8 @@ export interface RiskDecision {
   projectedLtvBps: number;
   checks: GuardrailCheck[];
   decisionProofHash: string;
+  /** The exact UTF-8 JSON the proof hash is the sha256 of, so anyone can recompute it. */
+  proofPayload?: string;
   evaluatedAtMs: number;
 }
 
