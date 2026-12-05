@@ -32,6 +32,8 @@ import { createClientHederaSigner, PrivateKey } from "@x402/hedera";
 
 const network = "hedera:mainnet";
 const signer = createClientHederaSigner(ACCOUNT_ID, PrivateKey.fromStringDer(KEY), { network });
+// To pay in HBAR, allow-list it: stock clients only allow Hedera USDC by default.
+// new x402Client().setSpendControls({ allowedAssets: [{ network, asset: "0.0.0", maxAmountPerPayment: "200000000" }] })
 const pay = wrapFetchWithPayment(fetch, new x402Client().register(network, new ExactHederaScheme(signer)));
 
 // Pre-trade clearance with a slippage guarantee

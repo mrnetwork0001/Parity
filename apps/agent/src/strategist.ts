@@ -15,7 +15,7 @@ const ProposalSchema = z.object({
   targetTickLower: z.number().int(),
   targetTickUpper: z.number().int(),
   hedgeDeltaUsd: z.number(),
-  slippageBps: z.number().min(1).max(200),
+  slippageBps: z.number().min(0).max(200), // 0 is valid: a HOLD trades nothing
   confidence: z.number().min(0).max(1),
   rationale: z.string().max(600),
 });

@@ -50,9 +50,30 @@ interface StatusResponse {
 }
 ```
 
-## Paid endpoints (x402 v2, Blocky402 facilitator, `exact` scheme on Hedera, priced in USDC)
+## Paid endpoints (x402 v2, `exact` scheme, one USD price on three rails)
 
 Prices are dynamic: `pricing.pricesUsd[...]` = base × margin × risk(regime) × survival × credibility.
+
+| Rail | Network | Asset | Routes |
+|---|---|---|---|
+| USDC on Hedera | `hedera:mainnet` | `0.0.456858` | all three |
+| Native HBAR | `hedera:mainnet` | `0.0.0` (8 decimals), the USD price converted at the pool mid, rounded up to the tinybar | toxicity-quote, rebalance-plan |
+| USDC on Base | `eip155:8453` | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | toxicity-quote, rebalance-plan |
+
+Blocky402 settles the Hedera rails and pays the network fee; PayAI settles Base. `protected-execute` is USDC on Hedera only, because its refund is paid there.
+
+**Paying in HBAR from a stock x402 client.** `@x402/core` only allows the default asset (Hedera USDC) unless told otherwise, so a client that wants the HBAR rail must allow-list `0.0.0`, or it fails locally with "All payment requirements were rejected by spendControls":
+
+```ts
+const client = new x402Client()
+  .setSpendControls({ allowedAssets: [{ network: "hedera:mainnet", asset: "0.0.0", maxAmountPerPayment: "200000000" }] }) // cap: 2 HBAR
+  .register("hedera:mainnet", new ExactHederaScheme(signer));
+```
+
+**Retries and repeat buys.**
+- Send an `Idempotency-Key` header (16 to 128 characters of `A-Z a-z 0-9 _ -`), or the x402 `payment-identifier` extension. The same key on the same request replays the stored paid reply with `x-parity-idempotent-replay: true` and settles nothing. The same key on a different request gets 422; one still in flight gets 409. Replies are kept for 24 hours.
+- A quote changes only when the desk rescores (about every 60 s). The free 402 and every paid reply carry `x-parity-quote-id` and `x-parity-quote-valid-until`. A call without an `Idempotency-Key` is a new purchase and is charged, even for the same quote id, so compare the 402's quote id with the one you hold before paying.
+- `x-parity-clearance-id` is set only on `protected-execute` replies.
 
 | Method | Path | Price key | Body / query | Response |
 |---|---|---|---|---|

@@ -841,7 +841,7 @@ export function createGatewayApp(options: GatewayOptions = {}): {
     const paymentResponse = c.res.headers.get("payment-response") ?? undefined;
     if (c.res.status < 400 && paymentResponse) {
       const headers: Record<string, string> = { "payment-response": paymentResponse, "x-parity-id-key": idKey };
-      for (const h of ["x-parity-quote-id", "x-parity-clearance-id", "x-parity-route"]) {
+      for (const h of ["x-parity-quote-id", "x-parity-quote-valid-until", "x-parity-clearance-id", "x-parity-route"]) {
         const v = c.res.headers.get(h);
         if (v) headers[h] = v;
       }
@@ -911,6 +911,7 @@ export function createGatewayApp(options: GatewayOptions = {}): {
     );
     c.header("x-parity-route", "toxicity-quote");
     c.header("x-parity-quote-id", quoteId);
+    c.header("x-parity-quote-valid-until", String(snapshot.timestampMs + quoteMaxAgeMs));
     return c.json({
       quoteId,
       provider: state.mandate.ensName,

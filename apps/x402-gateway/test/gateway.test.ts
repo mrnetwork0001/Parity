@@ -329,6 +329,7 @@ test("paid toxicity quote carries freshness, a quote id and a verifiable, HCS-an
   const freeQuoteId = challenge.headers.get("x-parity-quote-id");
   assert.match(freeQuoteId ?? "", /^q_[0-9a-f]{16}$/, "the free 402 names the current quote");
   assert.ok(Number(challenge.headers.get("x-parity-quote-valid-until")) > Date.now());
+  // (the paid reply repeats both headers; checked below)
   const required = JSON.parse(Buffer.from(challenge.headers.get("payment-required")!, "base64").toString()) as {
     accepts: Array<{ extra: Record<string, unknown> }>;
     resource: unknown;
@@ -355,6 +356,7 @@ test("paid toxicity quote carries freshness, a quote id and a verifiable, HCS-an
     quote: Record<string, unknown>;
   };
   assert.equal(paid.headers.get("x-parity-quote-id"), body.quoteId);
+  assert.equal(Number(paid.headers.get("x-parity-quote-valid-until")), body.freshness.validUntilMs);
   assert.equal(body.quoteId, freeQuoteId, "same quote until the desk rescores: a holder of this id need not pay again");
   // The numbers the buyer acts on are the ones the HCS-anchored proof hashed.
   assert.deepEqual(body.verification.soldParams, { committed: true, matches: true, fields: body.verification.soldParams.fields, mismatched: [] });

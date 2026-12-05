@@ -46,7 +46,7 @@ test("0G Compute strategist books the measured cost with 0G's receipt, and paces
     }
     return new Response(
       JSON.stringify({
-        choices: [{ message: { content: JSON.stringify({ action: "HOLD", notionalUsd: 0, targetTickLower: 76500, targetTickUpper: 76800, hedgeDeltaUsd: 0, slippageBps: 20, confidence: 0.7, rationale: "Edge is marginal." }) } }],
+        choices: [{ message: { content: JSON.stringify({ action: "HOLD", notionalUsd: 0, targetTickLower: 76500, targetTickUpper: 76800, hedgeDeltaUsd: 0, slippageBps: 0, confidence: 0.7, rationale: "Edge is marginal." }) } }],
         usage: { prompt_tokens: 1200, completion_tokens: 300 },
         x_0g_trace: { request_id: "req-123", provider: "0xprovider", billing: { total_cost: "11000000000000000", total_cost_usd_micro: "905" } },
       })
