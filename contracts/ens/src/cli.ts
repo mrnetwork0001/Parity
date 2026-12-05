@@ -1,5 +1,5 @@
 import "./env.js";
-import { createWalletClient, getAddress, http, type Address, type Hex, type PublicClient, type WalletClient } from "viem";
+import { createWalletClient, formatGwei, getAddress, http, parseGwei, type Address, type Hex, type PublicClient, type WalletClient } from "viem";
 import { privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import { ENS_CHAINS, type EnsChainConfig } from "./constants.js";
 import { resolveEnsConfig } from "./mandate.js";
@@ -58,6 +58,30 @@ export function log(msg: string): void {
   console.log(`[parity-ens] ${msg}`);
 }
 
+/** Gas limit as a percentage of the estimate: ENS_GAS_MARGIN_PCT, default 120. */
+function gasMarginPct(): number {
+  const pct = Number(process.env.ENS_GAS_MARGIN_PCT ?? 120);
+  return Number.isFinite(pct) && pct >= 100 ? pct : 120;
+}
+
+/**
+ * Optional fee caps. viem's default maxFeePerGas is about 2x the base fee, and the node checks
+ * gas limit x maxFeePerGas against the balance, so a large multicall can be refused from a wallet that
+ * holds well over its real cost. ENS_MAX_FEE_GWEI caps maxFeePerGas (a tx waits if the base fee rises
+ * above it); ENS_PRIORITY_FEE_GWEI sets the tip (default 0.05 when a cap is set).
+ */
+async function feeCaps(ctx: ScriptContext): Promise<{ maxFeePerGas?: bigint; maxPriorityFeePerGas?: bigint }> {
+  const cap = process.env.ENS_MAX_FEE_GWEI;
+  if (!cap) return {};
+  const maxFeePerGas = parseGwei(cap);
+  const tip = parseGwei(process.env.ENS_PRIORITY_FEE_GWEI ?? "0.05");
+  const block = await ctx.client.getBlock();
+  if (block.baseFeePerGas && block.baseFeePerGas + tip > maxFeePerGas) {
+    log(`note: base fee ${formatGwei(block.baseFeePerGas)} gwei is above the ${cap} gwei cap; the tx waits until it drops`);
+  }
+  return { maxFeePerGas, maxPriorityFeePerGas: tip < maxFeePerGas ? tip : maxFeePerGas };
+}
+
 /** Send planned txs sequentially (waiting for each receipt), or print them in dry-run mode. */
 export async function executePlan(ctx: ScriptContext, txs: PlannedTx[]): Promise<Hex[]> {
   const hashes: Hex[] = [];
@@ -73,7 +97,14 @@ export async function executePlan(ctx: ScriptContext, txs: PlannedTx[]): Promise
       continue;
     }
     const gas = await ctx.client.estimateGas({ account: ctx.account.address, to: tx.to, data: tx.data });
-    const hash = await ctx.wallet.sendTransaction({ account: ctx.account, chain: ctx.wallet.chain, to: tx.to, data: tx.data, gas: (gas * 12n) / 10n });
+    const hash = await ctx.wallet.sendTransaction({
+      account: ctx.account,
+      chain: ctx.wallet.chain,
+      to: tx.to,
+      data: tx.data,
+      gas: (gas * BigInt(Math.round(gasMarginPct() * 100))) / 10_000n,
+      ...(await feeCaps(ctx)),
+    });
     log(`[${i + 1}/${txs.length}] ${tx.description} tx=${hash}`);
     const receipt = await ctx.client.waitForTransactionReceipt({ hash });
     if (receipt.status !== "success") throw new Error(`tx ${hash} reverted`);
