@@ -12,3 +12,12 @@ broadcast
 # Local agent/gateway books (persisted ledger, forecasts, clearances)
 .parity/
 *.tsbuildinfo
+
+# Demo film (Remotion): heavy and generated
+video/node_modules/
+video/out/
+video/.cache/
+video/public/footage/
+video/public/stills/
+video/public/audio/vo/
+video/public/audio/music.mp3
