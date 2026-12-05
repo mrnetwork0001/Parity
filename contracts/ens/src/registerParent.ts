@@ -73,16 +73,17 @@ runScript(async () => {
   const ethBalance = await ctx.client.getBalance({ address: owner });
   log(`balances: ${Number(ethBalance) / 1e18} ETH, ${Number(usdcBalance) / 1e6} USDC`);
 
-  const send = async (to: Address, data: Hex, description: string, value = 0n): Promise<void> => {
+  const send = async (to: Address, data: Hex, description: string, value = 0n): Promise<bigint | null> => {
     if (ctx.dryRun || !ctx.wallet || !ctx.account) {
       log(`[dry-run] ${description}${value ? ` (value ${Number(value) / 1e18} ETH)` : ""}`);
-      return;
+      return null;
     }
     const gas = await ctx.client.estimateGas({ account: ctx.account.address, to, data, value });
     const hash = await ctx.wallet.sendTransaction({ account: ctx.account, chain: ctx.wallet.chain, to, data, value, gas: (gas * 12n) / 10n });
     log(`${description} tx=${hash}`);
     const receipt = await ctx.client.waitForTransactionReceipt({ hash });
     if (receipt.status !== "success") throw new Error(`${description} reverted (tx ${hash})`);
+    return receipt.blockNumber;
   };
 
   // 1. Buy the USDC shortfall with ETH (exact output, 2% slippage cap, unused ETH refunded).
@@ -121,17 +122,22 @@ runScript(async () => {
     functionName: "makeCommitment",
     args: [label, owner, secret, zeroAddress, zeroAddress, duration, ZERO_BYTES32],
   });
-  await send(registrar, encodeFunctionData({ abi: ETH_REGISTRAR_ABI, functionName: "commit", args: [commitment] }), `ETHRegistrar.commit(${parent})`);
+  const commitBlock = await send(registrar, encodeFunctionData({ abi: ETH_REGISTRAR_ABI, functionName: "commit", args: [commitment] }), `ETHRegistrar.commit(${parent})`);
 
   const minAge = await read({ address: registrar, abi: ETH_REGISTRAR_ABI, functionName: "MIN_COMMITMENT_AGE" });
   if (!ctx.dryRun) {
-    const committedAt = await read({ address: registrar, abi: ETH_REGISTRAR_ABI, functionName: "commitmentAt", args: [commitment] });
-    log(`waiting ${minAge}s for the commitment to mature...`);
+    // Take the commit time from the commit's own block: a load-balanced public RPC can answer a read of
+    // commitmentAt from a node that has not seen the commit yet (0), which would skip the wait entirely.
+    const committedAt = (await ctx.client.getBlock({ blockNumber: commitBlock! })).timestamp;
+    const readyAt = committedAt + minAge + 24n; // two blocks of margin for the node that runs register
+    log(`waiting until ${readyAt - committedAt}s after the commit for it to mature...`);
     for (;;) {
       const block = await ctx.client.getBlock();
-      if (block.timestamp > committedAt + minAge) break;
+      if (block.timestamp > readyAt) break;
       await new Promise((r) => setTimeout(r, 5_000));
     }
+    const onChain = await read({ address: registrar, abi: ETH_REGISTRAR_ABI, functionName: "commitmentAt", args: [commitment] });
+    if (onChain === 0n) throw new Error("commitment not visible on the RPC node: re-run in a minute (a new commit is made)");
   } else {
     log(`[dry-run] wait ${minAge}s (MIN_COMMITMENT_AGE)`);
   }
