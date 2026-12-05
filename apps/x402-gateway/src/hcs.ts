@@ -6,6 +6,7 @@ import {
   PrivateKey,
   TokenId,
   TopicMessageSubmitTransaction,
+  WebClient,
   TransferTransaction,
 } from "@hiero-ledger/sdk";
 import type { LedgerEntry } from "@parity/quant-kernel";
@@ -38,7 +39,14 @@ export class HcsPublisher {
       this.client = null;
       return;
     }
-    const client = network.includes("testnet") ? Client.forTestnet() : Client.forMainnet();
+    const testnet = network.includes("testnet");
+    // HEDERA_TRANSPORT=web: gRPC-web over HTTPS :443, for networks that filter the node ports (see apps/agent/src/hederaClient.ts).
+    const client =
+      process.env.HEDERA_TRANSPORT?.trim().toLowerCase() === "web"
+        ? ((testnet ? WebClient.forTestnet() : WebClient.forMainnet()) as unknown as Client)
+        : testnet
+          ? Client.forTestnet()
+          : Client.forMainnet();
     client.setOperator(operatorId, parsePrivateKey(operatorKey));
     this.client = client;
   }
