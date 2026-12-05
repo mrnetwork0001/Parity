@@ -47,6 +47,11 @@ function mirrornodeServiceFor(client: Client, mirrorUrl: string): HederaMirrorno
 export interface PublishResult {
   transactionId: string;
   feeHbar: number;
+  topicId?: string;
+  /** Position of the message in its topic: the mirror node serves it at /topics/{topicId}/messages/{n}. */
+  sequenceNumber?: number;
+  /** Consensus timestamp, "seconds.nanos". */
+  consensusTimestamp?: string;
 }
 
 export interface TradeIntent {
@@ -129,9 +134,13 @@ export class ParityHederaExecutor {
       .setMessage(JSON.stringify(payload))
       .execute(this.client);
     const record = await tx.getRecord(this.client);
+    const seq = record.receipt.topicSequenceNumber;
     return {
       transactionId: tx.transactionId.toString(),
       feeHbar: record.transactionFee.to(HbarUnit.Hbar).toNumber(),
+      topicId,
+      sequenceNumber: seq ? Number(seq.toString()) : undefined,
+      consensusTimestamp: record.consensusTimestamp?.toString(),
     };
   }
 

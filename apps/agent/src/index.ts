@@ -18,7 +18,7 @@ import {
   type UnitEconomicsSnapshot,
 } from "@parity/quant-kernel";
 import { loadAgentConfig, type AgentConfig } from "./config.js";
-import { ParityHederaExecutor } from "./executor.js";
+import { ParityHederaExecutor, type PublishResult } from "./executor.js";
 import { collectMarketContext, type DeskRange, type MarketContext } from "./feeds.js";
 import { HookOraclePublisher, loadHookOracleConfig } from "./hookOracle.js";
 import { generateStrategistProposal } from "./strategist.js";
@@ -147,16 +147,30 @@ export async function runAgentCycle(
     memory.pendingGas.count += 1;
     memory.pendingGas.lastTx = res.transactionId;
   };
-  const safePublish = async (fn: () => Promise<{ transactionId: string; feeHbar: number } | null>) => {
-    if (!spendingAllowed) return;
+  const safePublish = async (fn: () => Promise<PublishResult | null>): Promise<PublishResult | null> => {
+    if (!spendingAllowed) return null;
     try {
-      track(await fn());
+      const res = await fn();
+      track(res);
+      return res;
     } catch (err) {
       warnings.push(`hcs: ${(err as Error).message}`);
+      return null;
     }
   };
 
-  await safePublish(() => executor.anchorDecision(decision, snapshot));
+  const anchored = await safePublish(() => executor.anchorDecision(decision, snapshot));
+  // Where the decision proof lives on HCS, so a buyer can fetch the message and compare hashes.
+  const decisionAnchor =
+    anchored?.topicId && anchored.sequenceNumber !== undefined
+      ? {
+          decisionProofHash: decision.decisionProofHash,
+          topicId: anchored.topicId,
+          sequenceNumber: anchored.sequenceNumber,
+          transactionId: anchored.transactionId,
+          consensusTimestamp: anchored.consensusTimestamp ?? null,
+        }
+      : null;
 
   // Survival-mode transitions are announced on-chain once.
   if (treasury && treasury.mode !== memory.lastMode) {
@@ -260,6 +274,7 @@ export async function runAgentCycle(
     ensSource: ens.source,
     ensProfile: ens.profile ?? null,
     latestDecision: decision,
+    decisionAnchor,
     ledgerEntries: memory.ledger.slice(-200),
     treasury,
     predictions: memory.predictions.slice(-200),

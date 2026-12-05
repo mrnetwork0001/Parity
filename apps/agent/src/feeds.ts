@@ -192,11 +192,12 @@ export async function collectMarketContext(config: AgentConfig, range: DeskRange
   const usdUsd = inventory?.usd ?? 0;
   const total = hbarUsd + usdUsd;
   provenance.inventory = inventory ? inventory.source : "no operator account configured";
-  provenance.bonzo = "not integrated: no borrow position (LTV check trivially 0)";
 
   const lower = range?.lower ?? view.tickCurrent - config.initialRangeHalfWidthTicks;
   const upper = range?.upper ?? view.tickCurrent + config.initialRangeHalfWidthTicks;
-  provenance.range = range ? "desk target range (agent memory)" : "initial target range";
+  provenance.range = range
+    ? `desk range [${lower}, ${upper}], set at its last rebalance`
+    : `initial range: current tick ±${config.initialRangeHalfWidthTicks}`;
 
   const snapshot: MarketSnapshot = {
     poolId: config.poolId,
