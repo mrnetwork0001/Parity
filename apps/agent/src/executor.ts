@@ -1,5 +1,5 @@
 import { Client, HbarUnit, PrivateKey, TopicMessageSubmitTransaction } from "@hiero-ledger/sdk";
-import { AgentMode, HederaAgentAPI, ToolDiscovery } from "@hashgraph/hedera-agent-kit";
+import { AgentMode, HederaAgentAPI, HederaMirrornodeServiceDefaultImpl, ToolDiscovery } from "@hashgraph/hedera-agent-kit";
 import {
   coreAccountPlugin,
   coreConsensusPlugin,
@@ -18,6 +18,7 @@ import {
 } from "@parity/quant-kernel";
 import type { AgentConfig } from "./config.js";
 import type { Inventory } from "./feeds.js";
+import { createHederaClient } from "./hederaClient.js";
 
 export function parseHieroKey(raw: string): PrivateKey {
   const trimmed = raw.trim();
@@ -25,6 +26,22 @@ export function parseHieroKey(raw: string): PrivateKey {
     return PrivateKey.fromStringECDSA(trimmed.replace(/^0x/, ""));
   }
   return PrivateKey.fromStringDer(trimmed);
+}
+
+/**
+ * The Agent Kit and saucer-swap-plugin talk to the Mirror Node for account reads and, before every
+ * swap, for the QuoterV2 contract call. Their default is the public mainnet node, which throttles
+ * contract calls hard (HTTP 429), so swaps would fail at the quote step. When AGENT_KIT_MIRROR_URL points
+ * elsewhere (e.g. a keyed Hgraph endpoint), every one of those calls goes there instead.
+ */
+function mirrornodeServiceFor(client: Client, mirrorUrl: string): HederaMirrornodeServiceDefaultImpl | undefined {
+  if (!client.ledgerId || !mirrorUrl) return undefined;
+  const service = new HederaMirrornodeServiceDefaultImpl(client.ledgerId);
+  const base = `${mirrorUrl.replace(/\/+$/, "").replace(/\/api\/v1$/, "")}/api/v1`;
+  if (service.getBaseUrl() === base) return undefined;
+  // The class keeps its base URL in a field set from the ledger id; every request reads it.
+  (service as unknown as { baseUrl: string }).baseUrl = base;
+  return service;
 }
 
 export interface PublishResult {
@@ -79,13 +96,17 @@ export class ParityHederaExecutor {
     this.config = config;
     if (!config.operatorId || !config.operatorKey || config.operatorId === "0.0.xxxxx") return;
 
-    const client = config.hederaNetwork === "mainnet" ? Client.forMainnet() : Client.forTestnet();
+    const client = createHederaClient(config.hederaNetwork === "mainnet" ? "mainnet" : "testnet");
     client.setOperator(config.operatorId, parseHieroKey(config.operatorKey));
     this.client = client;
 
     const configuration = {
       plugins: [coreAccountPlugin, coreTokenPlugin, coreConsensusPlugin, saucerSwapPlugin],
-      context: { accountId: config.operatorId, mode: AgentMode.AUTONOMOUS },
+      context: {
+        accountId: config.operatorId,
+        mode: AgentMode.AUTONOMOUS,
+        mirrornodeService: mirrornodeServiceFor(client, config.agentKitMirrorUrl),
+      },
     };
     const discovery = ToolDiscovery.createFromConfiguration(configuration);
     const tools = discovery.getAllTools(configuration.context, configuration);
