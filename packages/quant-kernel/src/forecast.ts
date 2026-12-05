@@ -18,6 +18,28 @@ export interface BuildPredictionInput {
   issuedAtMs: number;
   horizonMs?: number;
   bandConfidence?: number;
+  /** Scored forecasts so far. With enough of them the band is set from how far price really moved (conformal). */
+  pastScores?: readonly PredictionScore[];
+}
+
+/** Below this many scored forecasts the band uses the normal quantile. */
+export const MIN_CONFORMAL_SAMPLES = 10;
+const CONFORMAL_WINDOW = 100;
+
+/**
+ * Split-conformal multiplier: the ceil((n+1)q)-th smallest |move| / sigma among past scores.
+ * It only uses outcomes known when the forecast is issued, and it widens or narrows the band
+ * until the stated confidence is what the record actually delivers.
+ */
+export function conformalMultiplier(pastScores: readonly PredictionScore[], confidence: number): number | null {
+  const zs = pastScores
+    .slice(-CONFORMAL_WINDOW)
+    .map((s) => s.zScore)
+    .filter((z) => Number.isFinite(z) && z > 0)
+    .sort((a, b) => a - b);
+  if (zs.length < MIN_CONFORMAL_SAMPLES) return null;
+  const k = Math.min(zs.length, Math.ceil((zs.length + 1) * confidence));
+  return zs[k - 1];
 }
 
 /**
@@ -33,10 +55,12 @@ export function buildPrediction({
   issuedAtMs,
   horizonMs = 60 * 60 * 1000,
   bandConfidence = 0.8,
+  pastScores = [],
 }: BuildPredictionInput): Prediction {
   if (referencePrice <= 0) throw new Error("referencePrice must be positive");
   const sigmaHorizon = (quote.ewmaAnnualizedVolPct / 100) * Math.sqrt(horizonMs / MS_PER_YEAR);
-  const z = normalInv((1 + bandConfidence) / 2);
+  const conformal = conformalMultiplier(pastScores, bandConfidence);
+  const z = conformal ?? normalInv((1 + bandConfidence) / 2);
   const id = createHash("sha256")
     .update(`${quote.pair}|${quote.poolId}|${issuedAtMs}|${decisionProofHash}`)
     .digest("hex")
@@ -54,6 +78,11 @@ export function buildPrediction({
     sigmaHorizonBps: Number((sigmaHorizon * 10_000).toFixed(2)),
     bandBps: Number((z * sigmaHorizon * 10_000).toFixed(2)),
     bandConfidence,
+    calibration: {
+      method: conformal === null ? "normal" : "conformal",
+      multiplier: Number(z.toFixed(4)),
+      samples: Math.min(pastScores.length, CONFORMAL_WINDOW),
+    },
     predictedRegime: quote.regime,
     toxicityScore: quote.toxicityScore,
     maxSafeSlippageBps: quote.maxSafeSlippageBps,

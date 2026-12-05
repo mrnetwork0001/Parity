@@ -141,6 +141,14 @@ export function evaluateDecision({
     proposalAction: proposal.action,
     finalAction,
     toxicityScore: quote.toxicityScore,
+    // The numbers a buyer of the quote acts on, so the HCS anchor commits to what was sold.
+    sold: {
+      regime: quote.regime,
+      recommendedDynamicFeeBps: quote.recommendedDynamicFeeBps,
+      maxSafeSlippageBps: quote.maxSafeSlippageBps,
+      recommendedSplitCount: quote.recommendedSplitCount,
+      recommendedTickHalfWidth: quote.recommendedTickHalfWidth,
+    },
     expectedNetEvUsd: plan.expectedNetEvUsd,
     projectedLtvBps,
     mandateBlock: mandate.updatedAtBlock,

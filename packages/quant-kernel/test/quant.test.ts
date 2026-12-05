@@ -174,6 +174,7 @@ test("excludes builder self-payments and activates conservation pricing when mar
 // ---------------------------------------------------------------------------
 import {
   buildPrediction,
+  conformalMultiplier,
   computeEndpointPricing,
   computeOrderFlowImbalance,
   computeTreasuryState,
@@ -305,6 +306,33 @@ test("prediction band matches stated confidence and scores hits/misses", () => {
   assert.equal(predictionsDueForScoring([p], [], 3_600_999).length, 0);
   assert.equal(predictionsDueForScoring([p], [], 3_601_000).length, 1);
   assert.equal(predictionsDueForScoring([p], [inside], 9_999_999).length, 0);
+});
+
+test("with enough scored forecasts the band is sized conformally from realised moves", () => {
+  const quote = scorePoolToxicity({ ...baseSnapshot, sampleIntervalMs: 300_000 });
+  const args = { quote, referencePrice: 0.05, referenceSource: "kraken", decisionProofHash: "ab".repeat(32), issuedAtMs: 1_000, horizonMs: 3_600_000 };
+  const few = buildPrediction({ ...args, pastScores: Array.from({ length: 9 }, () => ({ zScore: 3 }) as PredictionScore) });
+  assert.equal(few.calibration?.method, "normal");
+  // Twenty past forecasts with |move|/sigma = 0.1, 0.2, ... 2.0: the 80% conformal quantile is the 17th, 1.7.
+  const past = Array.from({ length: 20 }, (_, i) => ({ zScore: (i + 1) / 10 }) as PredictionScore);
+  const p = buildPrediction({ ...args, pastScores: past });
+  assert.deepEqual(p.calibration, { method: "conformal", multiplier: 1.7, samples: 20 });
+  assert.ok(Math.abs(p.bandBps / p.sigmaHorizonBps - 1.7) < 0.01);
+  assert.equal(conformalMultiplier(past, 0.8), 1.7);
+});
+
+test("the decision proof commits to the numbers a quote buyer acts on", () => {
+  const quote = scorePoolToxicity(baseSnapshot);
+  const decision = evaluateDecision({
+    snapshot: baseSnapshot,
+    proposal: { source: "QUANT_ONLY_CONSERVATION", action: "HOLD", notionalUsd: 0, targetTickLower: 1100, targetTickUpper: 1300, hedgeDeltaUsd: 0, slippageBps: 20, confidence: 1, rationale: "test" },
+    mandate: activeMandate,
+    economics: healthyEconomics,
+  });
+  const payload = JSON.parse(decision.proofPayload!) as { sold: Record<string, unknown> };
+  for (const k of ["regime", "recommendedDynamicFeeBps", "maxSafeSlippageBps", "recommendedSplitCount", "recommendedTickHalfWidth"] as const) {
+    assert.equal(payload.sold[k], quote[k], k);
+  }
 });
 
 test("credibility rewards calibration and shrinks toward 50 with few samples", () => {

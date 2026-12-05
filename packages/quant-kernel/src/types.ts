@@ -230,6 +230,8 @@ export interface Prediction {
   /** Two-sided band the price is predicted to stay within, at `bandConfidence`. */
   bandBps: number;
   bandConfidence: number;
+  /** How the band was sized: the normal quantile, or conformal from past scored forecasts (band = multiplier x sigma). */
+  calibration?: { method: "normal" | "conformal"; multiplier: number; samples: number };
   predictedRegime: VolatilityRegime;
   toxicityScore: number;
   maxSafeSlippageBps: number;
