@@ -1,3 +1,4 @@
+import "./env.js";
 import { readEnsMandate } from "./mandate.js";
 
 /** ens:inspect [name]: print the live mandate + ENSIP-25/26/28/31 profile as JSON. */

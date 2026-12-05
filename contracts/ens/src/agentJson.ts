@@ -1,3 +1,4 @@
+import "./env.js";
 import { ERC8004_IDENTITY_REGISTRIES } from "./constants.js";
 import { buildErc8004Registration } from "./erc8004.js";
 

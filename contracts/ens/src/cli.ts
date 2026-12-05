@@ -1,3 +1,4 @@
+import "./env.js";
 import { createWalletClient, getAddress, http, type Address, type Hex, type PublicClient, type WalletClient } from "viem";
 import { privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import { ENS_CHAINS, type EnsChainConfig } from "./constants.js";
