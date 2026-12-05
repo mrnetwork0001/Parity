@@ -3,6 +3,7 @@ import "@/styles/landing.css";
 import "@/styles/landing-motion.css";
 import { Mark } from "@/components/brand/Mark";
 import { AgentSnippets } from "@/components/landing/AgentSnippets";
+import { BuyQuote } from "@/components/landing/BuyQuote";
 import { Economics } from "@/components/landing/Economics";
 import { Features } from "@/components/landing/Features";
 import { Guardrails } from "@/components/landing/Guardrails";
@@ -113,8 +114,8 @@ export default function Home() {
                   <Link className="btn btn--primary" href="/app">
                     Launch app
                   </Link>
-                  <a className="btn btn--ghost" href="#how">
-                    See how it works
+                  <a className="btn btn--ghost" href="#buy">
+                    Buy a live quote
                   </a>
                   <Link className="btn btn--quiet" href={DOCS_URL}>
                     Docs
@@ -122,7 +123,7 @@ export default function Home() {
                 </div>
                 <p className="hero__note">
                   <span className="tag tag--warn">Mainnet</span>
-                  <span>Live execution is off until the operator turns it on, and every trade is capped by the ENS mandate. Not financial advice.</span>
+                  <span>Live on mainnet: trades are capped at $5 and by the mandate on desk.parity-vault.eth, which can pause the desk at any time. Not financial advice.</span>
                 </p>
               </div>
               <HeroFigure />
@@ -282,6 +283,7 @@ export default function Home() {
                     <span className="ep__price tag">Free</span>
                   </li>
                 </ul>
+                <BuyQuote />
               </div>
               <AgentSnippets />
             </div>
